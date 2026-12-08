@@ -1,9 +1,17 @@
 import asyncio
 
 import httpx
+import pytest
 
 import src.main as main
 from src.models import Evidence, LifestyleObservation
+
+
+@pytest.fixture(autouse=True)
+def clear_demo_state():
+    main.demo_state.clear()
+    yield
+    main.demo_state.clear()
 
 
 def request(method: str, url: str, **kwargs):
@@ -17,12 +25,11 @@ def request(method: str, url: str, **kwargs):
     return asyncio.run(send())
 
 
-def test_home_page_serves_upload_interface() -> None:
+def test_root_exposes_api_service_info() -> None:
     response = request("GET", "/")
 
     assert response.status_code == 200
-    assert "Little clues" in response.text
-    assert "I understand and consent" in response.text
+    assert response.json() == {"service": "Afterglow backend", "docs": "/docs"}
 
 
 def test_upload_requires_explicit_consent(monkeypatch) -> None:
@@ -99,3 +106,102 @@ def test_upload_rejects_unsupported_file_type(monkeypatch) -> None:
     )
 
     assert response.status_code == 415
+
+
+def test_discovery_uses_selected_receipt_categories() -> None:
+    initial = request("GET", "/api/discover")
+    assert [(item["id"], item["score"]) for item in initial.json()] == [
+        ("mila", 75),
+        ("jules", 75),
+        ("sam", 50),
+    ]
+
+    receipt = request(
+        "POST",
+        "/api/receipts",
+        json={"name": "Bookshop receipt", "category": "Books"},
+    )
+    assert receipt.status_code == 201
+    assert "file" not in receipt.json()
+
+    ranked = request("GET", "/api/discover").json()
+    assert ranked[0]["id"] == "mila"
+    assert ranked[0]["score"] == 100
+    assert ranked[0]["shared_categories"] == ["Books"]
+
+
+def test_receipt_vault_supports_samples_listing_and_deletion() -> None:
+    uploaded = request(
+        "POST",
+        "/api/receipts",
+        json={"name": "My receipt.png", "category": "Art"},
+    ).json()
+
+    samples = request("POST", "/api/receipts/sample")
+    assert samples.status_code == 200
+    assert len(samples.json()) == 4
+    assert sum(item["source"] == "sample" for item in samples.json()) == 3
+
+    replaced_samples = request("POST", "/api/receipts/sample")
+    assert len(replaced_samples.json()) == 4
+    assert request("GET", "/api/receipts").status_code == 200
+    assert request("DELETE", f"/api/receipts/{uploaded['id']}").status_code == 204
+    assert len(request("GET", "/api/receipts").json()) == 3
+
+
+def test_profile_likes_passes_and_reset() -> None:
+    profile = {
+        "name": "Alex",
+        "age": 25,
+        "bio": "Coffee and books",
+        "skin": "#cb8968",
+        "hair": "#302138",
+        "outfit": "#b391ef",
+        "style": "waves",
+    }
+    saved = request("PUT", "/api/profile", json=profile)
+    assert saved.status_code == 200
+    assert request("GET", "/api/profile").json() == profile
+
+    liked = request("POST", "/api/matches/mila")
+    assert liked.status_code == 200
+    assert [item["id"] for item in request("GET", "/api/matches").json()] == ["mila"]
+    assert "mila" not in [item["id"] for item in request("GET", "/api/discover").json()]
+
+    assert request("DELETE", "/api/matches/mila").status_code == 204
+    assert request("POST", "/api/passes/jules").status_code == 204
+    assert request("GET", "/api/passes").json() == ["jules"]
+    assert "jules" not in [item["id"] for item in request("GET", "/api/discover").json()]
+    assert request("DELETE", "/api/passes").status_code == 204
+    assert "jules" in [item["id"] for item in request("GET", "/api/discover").json()]
+
+
+def test_profile_requires_adult_and_does_not_accept_local_photos() -> None:
+    profile = {
+        "name": "Alex",
+        "age": 17,
+        "bio": "",
+        "skin": "#cb8968",
+        "hair": "#302138",
+        "outfit": "#b391ef",
+        "style": "waves",
+    }
+    assert request("PUT", "/api/profile", json=profile).status_code == 422
+
+    profile["age"] = 25
+    profile["photos"] = ["data:image/jpeg;base64,private"]
+    assert request("PUT", "/api/profile", json=profile).status_code == 422
+
+
+def test_cors_allows_configured_frontend_development_origin() -> None:
+    response = request(
+        "OPTIONS",
+        "/api/discover",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
