@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
 import { prisma } from "./db";
 import { deriveReceipt, SENSITIVE_REASON_LABEL, type DerivedReceipt } from "./derive";
-import { deleteReceiptTemp } from "./files";
+import {  } from "./files";
 import { parseReceipt } from "./mercura";
 import { computePersona, personaFromJson, type Persona } from "./persona";
 import type { Category } from "./categories";
@@ -68,10 +67,10 @@ export async function refreshPersona(userId: string): Promise<Persona | null> {
  * Full pipeline for one uploaded file: parse (Mercura or mock), derive,
  * persist only derived data, delete the original, refresh the persona.
  */
-export async function processReceipt(receiptId: string, tempPath: string, mimeType: string, fileName: string): Promise<void> {
+/** Receipts are processed in memory only: the original bytes are never written to disk. */
+export async function processReceipt(receiptId: string, buffer: Buffer, mimeType: string, fileName: string): Promise<void> {
   try {
     await prisma.receipt.update({ where: { id: receiptId }, data: { status: "PARSING" } });
-    const buffer = await readFile(tempPath);
     const { receipt, source } = await parseReceipt({ buffer, mimeType, fileName });
     const derived = deriveReceipt(receipt);
 
@@ -81,7 +80,7 @@ export async function processReceipt(receiptId: string, tempPath: string, mimeTy
         data: {
           status: "DISCARDED",
           source,
-          error: `Beleg aus Kategorie „${SENSITIVE_REASON_LABEL[derived.reason]}“ wird aus Datenschutzgründen verworfen und fließt nirgends ein.`,
+          error: `Receipt from a ${SENSITIVE_REASON_LABEL[derived.reason]} was discarded for privacy reasons. It does not feed into anything.`,
         },
       });
       return;
@@ -106,11 +105,9 @@ export async function processReceipt(receiptId: string, tempPath: string, mimeTy
     });
     await refreshPersona(row.userId);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unbekannter Fehler";
+    const message = err instanceof Error ? err.message : "Unknown error";
     await prisma.receipt
-      .update({ where: { id: receiptId }, data: { status: "ERROR", error: `Beleg konnte nicht gelesen werden: ${message}` } })
+      .update({ where: { id: receiptId }, data: { status: "ERROR", error: `Could not read this receipt: ${message}` } })
       .catch(() => undefined);
-  } finally {
-    await deleteReceiptTemp(tempPath);
   }
 }

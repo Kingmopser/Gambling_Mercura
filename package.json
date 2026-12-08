@@ -9,12 +9,16 @@
     "lint": "eslint",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "migrate:remote": "tsx scripts/migrate-remote.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
+    "@libsql/client": "^0.18.0",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
