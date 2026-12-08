@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { photoUrl } from "@/lib/photo-url";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/db";
@@ -23,12 +24,12 @@ export default async function MatchesPage() {
     <AppShell title="Matches">
       {matches.length === 0 ? (
         <div className="bon mt-6 text-center">
-          <div className="bon-title">Noch kein Match</div>
+          <div className="bon-title">No match yet</div>
           <hr className="bon-rule" />
-          <p className="font-sans text-ink-soft">Sobald ihr euch gegenseitig liked, erscheint hier euer Match-Bon.</p>
+          <p className="font-sans text-ink-soft">As soon as you like each other, your match receipt shows up here.</p>
           <hr className="bon-rule" />
           <Link href="/discover" className="btn btn-signal w-full font-sans">
-            Entdecken
+            Discover
           </Link>
         </div>
       ) : (
@@ -37,7 +38,7 @@ export default async function MatchesPage() {
             const other = m.userAId === user.id ? m.userB : m.userA;
             const bon = JSON.parse(m.bonJson) as MatchBon;
             const lastMsg = m.messages[0];
-            const photo = other.photos[0] ? `/api/files/photos/${other.photos[0].path}` : null;
+            const photo = other.photos[0] ? photoUrl(other.photos[0].path) : null;
             return (
               <li key={m.id}>
                 <Link href={`/matches/${m.id}`} className="flex gap-3 py-3 items-center">
@@ -54,7 +55,7 @@ export default async function MatchesPage() {
                       <span className="font-black truncate">{other.name}</span>
                       <span className="num text-sm text-signal font-bold">{bon.percentage} %</span>
                     </div>
-                    <p className="text-sm text-ink-soft truncate">{lastMsg ? lastMsg.body : "Neuer Match-Bon. Noch keine Nachricht."}</p>
+                    <p className="text-sm text-ink-soft truncate">{lastMsg ? lastMsg.body : "New match receipt. No messages yet."}</p>
                   </div>
                 </Link>
               </li>

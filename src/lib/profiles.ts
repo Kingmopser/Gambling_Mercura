@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { photoUrl } from "@/lib/photo-url";
 import { rankCandidates } from "./matching";
 import { personaFromJson, type Persona } from "./persona";
 
@@ -36,7 +37,7 @@ export function toPublicProfile(u: UserRow): PublicProfile | null {
     age: u.age,
     city: u.city ?? "",
     bio: u.bio,
-    photos: [...u.photos].sort((a, b) => a.position - b.position).map((p) => `/api/files/photos/${p.path}`),
+    photos: [...u.photos].sort((a, b) => a.position - b.position).map((p) => photoUrl(p.path)),
     persona,
     guiltyPleasure: u.guiltyPleasure,
     whoPays: u.whoPays,

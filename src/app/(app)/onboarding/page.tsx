@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { photoUrl } from "@/lib/photo-url";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { OnboardingForm } from "@/components/onboarding-form";
@@ -12,10 +13,10 @@ export default async function OnboardingPage() {
   return (
     <AppShell tabs={false}>
       <div className="pt-6">
-        <p className="stamp mb-6">Willkommen</p>
+        <p className="stamp mb-6">Welcome</p>
         <OnboardingForm
           initial={{ name: user.name ?? "", age: user.age, city: user.city ?? "", bio: user.bio ?? "" }}
-          photos={user.photos.map((p) => ({ id: p.id, url: `/api/files/photos/${p.path}` }))}
+          photos={user.photos.map((p) => ({ id: p.id, url: photoUrl(p.path) }))}
         />
       </div>
     </AppShell>
