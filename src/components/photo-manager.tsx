@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { receiptAvatar } from "@/lib/avatar-filter";
 import { IconTrash, IconUpload } from "./icons";
 
 export interface PhotoItem {
@@ -13,13 +14,14 @@ export function PhotoManager({ initial, onChange }: { initial: PhotoItem[]; onCh
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
 
   const update = (next: PhotoItem[]) => {
     setPhotos(next);
     onChange?.(next);
   };
 
-  async function upload(files: FileList | null) {
+  async function upload(files: FileList | File[] | null) {
     if (!files || files.length === 0) return;
     setBusy(true);
     setError(null);
@@ -29,7 +31,7 @@ export function PhotoManager({ initial, onChange }: { initial: PhotoItem[]; onCh
       const res = await fetch("/api/photos", { method: "POST", body: fd });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Upload fehlgeschlagen.");
+        setError(json.error ?? "Upload failed.");
         break;
       }
       update([...photos, json]);
@@ -37,6 +39,22 @@ export function PhotoManager({ initial, onChange }: { initial: PhotoItem[]; onCh
     }
     setBusy(false);
     if (input.current) input.current.value = "";
+    if (avatarInput.current) avatarInput.current.value = "";
+  }
+
+  /** Turns a photo into a dithered receipt-print portrait in the browser, then uploads only the result. */
+  async function makeAvatar(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await receiptAvatar(file);
+      await upload([new File([blob], "receipt-avatar.png", { type: "image/png" })]);
+    } catch {
+      setError("Could not render the avatar from this image.");
+      setBusy(false);
+    }
   }
 
   async function remove(id: string) {
@@ -50,12 +68,12 @@ export function PhotoManager({ initial, onChange }: { initial: PhotoItem[]; onCh
         {photos.map((p, i) => (
           <figure key={p.id} className="photo-frame relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.url} alt={`Foto ${i + 1}`} />
+            <img src={p.url} alt={`Photo ${i + 1}`} />
             <button
               type="button"
               onClick={() => remove(p.id)}
               className="btn btn-signal absolute top-2 right-2 min-h-0 h-9 w-9 p-0"
-              aria-label="Foto löschen"
+              aria-label="Delete photo"
             >
               <IconTrash width={18} height={18} />
             </button>
@@ -69,17 +87,23 @@ export function PhotoManager({ initial, onChange }: { initial: PhotoItem[]; onCh
             disabled={busy}
           >
             <IconUpload />
-            {busy ? "Lädt" : "Foto hinzufügen"}
+            {busy ? "Uploading" : "Add photo"}
           </button>
         )}
       </div>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => upload(e.target.files)} />
+      <input ref={avatarInput} type="file" accept="image/*" hidden onChange={(e) => makeAvatar(e.target.files)} />
+      {photos.length < 4 && (
+        <button type="button" className="btn w-full" onClick={() => avatarInput.current?.click()} disabled={busy}>
+          {busy ? "Printing" : "Print a receipt-style avatar from a photo"}
+        </button>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      <p className="text-sm text-muted">JPG, PNG oder WebP, bis 5 MB, höchstens vier Fotos.</p>
+      <p className="text-sm text-muted">JPG, PNG or WebP, up to 5 MB, at most four photos. The avatar filter runs on your device; only the printed result is uploaded.</p>
     </div>
   );
 }
