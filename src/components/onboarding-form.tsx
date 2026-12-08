@@ -94,11 +94,13 @@ export function OnboardingForm({ initial, photos }: { initial: { name: string; a
           </button>
         )}
         {step < STEPS.length - 1 ? (
-          <button type="button" className="btn btn-ink flex-1" disabled={!canNext} onClick={() => setStep(step + 1)}>
+          // Keyed so the DOM node is replaced on the last step: a click on
+          // "Weiter" must never turn into a submit of the same button.
+          <button key="next" type="button" className="btn btn-ink flex-1" disabled={!canNext} onClick={() => setStep(step + 1)}>
             Weiter
           </button>
         ) : (
-          <button type="submit" className="btn btn-signal flex-1" disabled={pending}>
+          <button key="submit" type="submit" className="btn btn-signal flex-1" disabled={pending}>
             {pending ? "Speichert" : "Fertig"}
           </button>
         )}

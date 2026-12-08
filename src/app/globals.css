@@ -268,9 +268,13 @@ footer {
 .chip-choice {
   cursor: pointer;
 }
-.chip-choice[data-active="true"] {
+.chip-choice:has(input:checked) {
   background: var(--ink);
   color: var(--paper-bright);
+}
+.chip-choice:has(input:focus-visible) {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
 }
 
 /* ---------- Trait bar ---------- */

@@ -27,7 +27,7 @@ export function RadioChips({
   return (
     <div className="flex flex-wrap gap-2" role="radiogroup">
       {all.map((o) => (
-        <label key={o.value} className="chip chip-choice has-checked:bg-ink has-checked:text-paper-bright">
+        <label key={o.value} className="chip chip-choice">
           <input type="radio" name={name} value={o.value} defaultChecked={(defaultValue ?? "") === o.value} className="sr-only" />
           {o.label}
         </label>

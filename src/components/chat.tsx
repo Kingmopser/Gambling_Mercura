@@ -103,7 +103,7 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
         </p>
       )}
       <form
-        className="flex gap-2 sticky bottom-24"
+        className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           send(text);
