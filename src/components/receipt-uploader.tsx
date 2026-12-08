@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORY_LABELS, type Category } from "@/lib/categories";
 import { IconCheck, IconSpinner, IconTrash, IconUpload, IconX } from "./icons";
+import { ReceiptScanner } from "./receipt-scanner";
 
 interface ReceiptItem {
   id: string;
@@ -20,11 +21,11 @@ interface ReceiptItem {
 }
 
 const STATUS_LABEL: Record<ReceiptItem["status"], string> = {
-  UPLOADED: "Hochgeladen",
-  PARSING: "Wird gelesen",
-  DONE: "Fertig",
-  ERROR: "Fehler",
-  DISCARDED: "Verworfen",
+  UPLOADED: "Uploaded",
+  PARSING: "Reading",
+  DONE: "Done",
+  ERROR: "Error",
+  DISCARDED: "Discarded",
 };
 
 const ACCEPT = ["application/pdf", "image/jpeg", "image/png"];
@@ -61,11 +62,11 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
     setError(null);
     for (const file of Array.from(files)) {
       if (!ACCEPT.includes(file.type)) {
-        setError(`„${file.name}“ ist kein PDF, JPG oder PNG.`);
+        setError(`"${file.name}" is not a PDF, JPG or PNG.`);
         continue;
       }
       if (file.size > MAX) {
-        setError(`„${file.name}“ ist größer als 10 MB.`);
+        setError(`"${file.name}" is larger than 10 MB.`);
         continue;
       }
       setUploading((n) => n + 1);
@@ -74,9 +75,9 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
         fd.append("file", file);
         const res = await fetch("/api/receipts", { method: "POST", body: fd });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) setError(json.error ?? "Upload fehlgeschlagen.");
+        if (!res.ok) setError(json.error ?? "Upload failed.");
       } catch {
-        setError("Upload fehlgeschlagen. Bist du online?");
+        setError("Upload failed. Are you online?");
       } finally {
         setUploading((n) => n - 1);
       }
@@ -117,15 +118,16 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
         }}
       >
         <IconUpload className="mx-auto mb-2" width={30} height={30} />
-        <p className="font-black text-lg">Beleg hierher ziehen</p>
-        <p className="text-sm text-ink-soft">oder tippen. PDF, JPG, PNG, bis 10 MB.</p>
+        <p className="font-black text-lg">Drop a receipt here</p>
+        <p className="text-sm text-ink-soft">or tap. PDF, JPG, PNG, up to 10 MB.</p>
         {uploading > 0 && (
           <p className="mt-2 text-sm font-bold flex items-center justify-center gap-2">
-            <IconSpinner width={18} height={18} /> {uploading} Datei(en) werden hochgeladen
+            <IconSpinner width={18} height={18} /> uploading {uploading} file(s)
           </p>
         )}
       </div>
       <input ref={input} type="file" accept=".pdf,image/jpeg,image/png,application/pdf" multiple hidden onChange={(e) => upload(e.target.files)} />
+      <ReceiptScanner onCapture={(file) => upload([file])} disabled={uploading > 0} />
       {error && (
         <p className="error" role="alert">
           {error}
@@ -133,12 +135,12 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
       )}
 
       <div className="bon-row">
-        <span className="label">Belege</span>
-        <span className="num text-sm text-ink-soft">{done} ausgewertet</span>
+        <span className="label">Receipts</span>
+        <span className="num text-sm text-ink-soft">{done} analysed</span>
       </div>
 
       {items.length === 0 ? (
-        <p className="notice">Noch keine Belege. Ab drei ausgewerteten Belegen entsteht deine Persona.</p>
+        <p className="notice">No receipts yet. Your persona appears after three analysed receipts.</p>
       ) : (
         <ul className="space-y-3">
           {items.map((r) => (
@@ -150,11 +152,11 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
               {r.status === "DONE" && (
                 <div className="mt-2 text-sm text-ink-soft">
                   <div className="bon-row">
-                    <span>{r.merchantCategory ? CATEGORY_LABELS[r.merchantCategory as Category] : "Unbekannt"}</span>
-                    <span>{r.itemCount} Posten</span>
+                    <span>{r.merchantCategory ? CATEGORY_LABELS[r.merchantCategory as Category] : "Unknown"}</span>
+                    <span>{r.itemCount} items</span>
                   </div>
                   <div className="bon-row">
-                    <span>{r.purchasedAt ? new Date(r.purchasedAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "Datum unbekannt"}</span>
+                    <span>{r.purchasedAt ? new Date(r.purchasedAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "Date unknown"}</span>
                     <span>{r.total?.toFixed(2)} EUR</span>
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -164,13 +166,13 @@ export function ReceiptUploader({ initial }: { initial: ReceiptItem[] }) {
                       </span>
                     ))}
                   </div>
-                  {r.source === "mock" && <p className="bon-muted mt-1">Demo-Daten (Mock-Adapter)</p>}
+                  {r.source === "mock" && <p className="bon-muted mt-1">Demo data (mock adapter)</p>}
                 </div>
               )}
               {(r.status === "ERROR" || r.status === "DISCARDED") && r.error && <p className="mt-2 text-sm text-signal font-sans">{r.error}</p>}
               <div className="mt-2 flex justify-end">
                 <button type="button" className="btn btn-ghost min-h-0 h-9 px-2 text-sm" onClick={() => remove(r.id)}>
-                  <IconTrash width={16} height={16} /> Entfernen
+                  <IconTrash width={16} height={16} /> Remove
                 </button>
               </div>
             </li>
