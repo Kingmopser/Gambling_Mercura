@@ -29,6 +29,9 @@ Open <http://127.0.0.1:8000>. The API reference is available at
 pytest
 ```
 
+Open <http://127.0.0.1:8000/afterglow/> for the Afterglow dating demo.
+It ranks sample profiles by receipt categories selected in the browser.
+
 ## Current prototype boundaries
 
 - Each upload requires an explicit consent checkbox.

@@ -13,6 +13,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.analysis import CATEGORY_LABELS, ParseResultError
 from src.mercura import MercuraError, parse_document
@@ -45,6 +46,7 @@ ALLOWED_EXTENSIONS = {
 
 jobs: dict[str, DocumentJob] = {}
 static_dir = Path(__file__).parent / "static"
+app.mount("/afterglow", StaticFiles(directory=static_dir / "afterglow", html=True), name="afterglow")
 
 
 @app.get("/", include_in_schema=False)
