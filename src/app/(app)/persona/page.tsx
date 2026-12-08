@@ -88,8 +88,8 @@ export default async function PersonaPage() {
                           const d = traits[k] - prev[k];
                           if (Math.abs(d) < 3) return null;
                           return (
-                            <span key={k} className="mr-2 num">
-                              {TRAIT_META[k].label.split(" vs. ")[d > 0 ? 1 : 0]} {d > 0 ? "+" : ""}
+                            <span key={k} className="mr-3 num whitespace-nowrap">
+                              {TRAIT_META[k].high} {d > 0 ? "+" : ""}
                               {d}
                             </span>
                           );

@@ -162,7 +162,7 @@ const TAGLINE_BY_CATEGORY: Record<Category, string> = {
 
 function traitSentence(traits: Traits): string {
   const parts: string[] = [];
-  parts.push(traits.spontaneity >= 55 ? "eher spontan" : "eher planend");
+  parts.push(traits.spontaneity >= 55 ? "Eher spontan" : "Eher planend");
   parts.push(traits.outgoing >= 55 ? "viel unterwegs" : "gern zuhause");
   parts.push(traits.indulgence >= 55 ? "genießt" : "rechnet nach");
   parts.push(traits.variety >= 55 ? "liebt Abwechslung" : "mag Routine");

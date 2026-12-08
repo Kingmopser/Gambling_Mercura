@@ -60,6 +60,10 @@ export const GUILTY_PLEASURE_OPTIONS: Category[] = [
 function rx(words: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, "iu");
 }
+/** Merchant names are often compounds (Boulderwelt, Eiscafé-Kette), so only the start of a word must match. */
+function rxPrefix(words: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})`, "iu");
+}
 
 export type SensitiveReason = "pharmacy" | "medical" | "donation" | "political" | "religious";
 
@@ -79,20 +83,20 @@ export function detectSensitive(text: string): SensitiveReason | null {
 }
 
 const MERCHANT_RULES: Array<[Category, RegExp]> = [
-  ["coffee", rx(String.raw`(starbucks|café|cafe|kaffee|coffee|espresso|rösterei|roastery|barista|man versus machine|dinzler|balance coffee)`)],
-  ["sweets", rx(String.raw`(eisdiele|eiscafé|gelato|gelateria|bäckerei|backstube|konditorei|patisserie|rischart|zöttl|ditsch|backwerk|cupcake|donut)`)],
-  ["nightlife", rx(String.raw`(bar|club|lounge|kneipe|pub|biergarten|brauhaus|cocktail|augustiner|hofbräu|späti|spätkauf)`)],
-  ["food_out", rx(String.raw`(restaurant|ristorante|trattoria|pizzeria|osteria|bistro|imbiss|burger|sushi|ramen|döner|kebab|vapiano|l'osteria|hans im glück|dean ?& ?david|lieferando|wolt|uber eats|wirtshaus|gasthaus|gasthof|brasserie|tapas|thai|vietnam|indisch|mensa|kantine|food ?court)`)],
-  ["groceries", rx(String.raw`(rewe|edeka|aldi|lidl|penny|netto|kaufland|hit|tegut|denn'?s|alnatura|bio ?company|basic|norma|real|globus|marktkauf|v-?markt|viktualienmarkt|wochenmarkt|supermarkt|supermarket|nahkauf|getränkemarkt|fristo|trinkgut)`)],
-  ["travel", rx(String.raw`(deutsche bahn|db fernverkehr|db vertrieb|flixbus|flixtrain|lufthansa|eurowings|ryanair|easyjet|condor|booking\.com|airbnb|hostel|hotel|motel one|a&o|jugendherberge|reisebüro|interrail|omio|trainline)`)],
-  ["mobility", rx(String.raw`(mvg|mvv|bvg|hvv|vgn|rmv|vrr|kvb|ssb|ubahn|s-bahn|tram|verkehrsverbund|aral|shell|esso|jet tankstelle|total ?energies|tankstelle|tier|lime|voi|bolt|uber|free ?now|share ?now|miles|sixt|emmy|call a bike|nextbike|parkhaus|parkschein|parking)`)],
-  ["culture", rx(String.raw`(thalia|hugendubel|buchhandlung|bücher|books|dussmann|kino|cinema|cinemaxx|cinestar|arri|museum|pinakothek|lenbachhaus|theater|theatre|oper|philharmonie|konzert|concert|eventim|ticketmaster|galerie|ausstellung|lesung|literaturhaus|comic|vinyl|plattenladen|schallplatten)`)],
-  ["sport", rx(String.raw`(decathlon|sportscheck|intersport|sport ?2000|runners ?point|fitness|gym|mcfit|fitx|urban sports|boulder|kletter|schwimmbad|therme|yoga|pilates|crossfit|skiverleih|surf|tennis|fußball|football|bike|fahrrad|rad ?sport|nike|adidas|puma|under armour|on running)`)],
-  ["tech", rx(String.raw`(mediamarkt|media markt|saturn|cyberport|apple store|apple|conrad|gravis|notebooksbilliger|alternate|amazon|electronic|elektronik|computer|gaming|game ?stop|nintendo|playstation|steam|logitech|samsung|sony|teufel|elektro)`)],
-  ["home", rx(String.raw`(ikea|bauhaus|obi|hornbach|toom|hagebau|depot|butlers|westwing|home24|möbel|moebel|xxxlutz|höffner|segmüller|roller|poco|dehner|gartencenter|blumen|pflanzen|florist|dm|dm-drogerie|rossmann|müller|drogerie|tedi|action|wohnen|kerzen|deko)`)],
-  ["fashion", rx(String.raw`(zara|h&m|h ?& ?m|mango|uniqlo|cos|arket|weekday|monki|zalando|about you|asos|c&a|primark|peek ?& ?cloppenburg|p&c|s\.oliver|esprit|hollister|levi'?s|snipes|footlocker|deichmann|görtz|humana|vintage|second ?hand|secondhand|boutique|mode|fashion|textil)`)],
-  ["wellness", rx(String.raw`(friseur|frisör|hair|barber|salon|kosmetik|nagelstudio|nails|massage|spa|sauna|wellness|douglas|sephora|rituals|lush|parfümerie|beauty)`)],
-  ["pets", rx(String.raw`(fressnapf|zooplus|zoo ?royal|tierbedarf|tierhandlung|hundesalon|katzenfutter|hundefutter|pet shop|petshop)`)],
+  ["coffee", rxPrefix(String.raw`(starbucks|café|cafe|kaffee|coffee|espresso|rösterei|roastery|barista|man versus machine|dinzler|balance coffee)`)],
+  ["sweets", rxPrefix(String.raw`(eisdiele|eiscafé|gelato|gelateria|bäckerei|backstube|konditorei|patisserie|rischart|zöttl|ditsch|backwerk|cupcake|donut)`)],
+  ["nightlife", rxPrefix(String.raw`(bar|club|lounge|kneipe|pub|biergarten|brauhaus|cocktail|augustiner|hofbräu|späti|spätkauf)`)],
+  ["food_out", rxPrefix(String.raw`(restaurant|ristorante|trattoria|pizzeria|osteria|bistro|imbiss|burger|sushi|ramen|döner|kebab|vapiano|l'osteria|hans im glück|dean ?& ?david|lieferando|wolt|uber eats|wirtshaus|gasthaus|gasthof|brasserie|tapas|thai|vietnam|indisch|mensa|kantine|food ?court)`)],
+  ["groceries", rxPrefix(String.raw`(rewe|edeka|aldi|lidl|penny|netto|kaufland|hit|tegut|denn'?s|alnatura|bio ?company|basic|norma|real|globus|marktkauf|v-?markt|viktualienmarkt|wochenmarkt|supermarkt|supermarket|nahkauf|getränkemarkt|fristo|trinkgut)`)],
+  ["travel", rxPrefix(String.raw`(deutsche bahn|db fernverkehr|db vertrieb|flixbus|flixtrain|lufthansa|eurowings|ryanair|easyjet|condor|booking\.com|airbnb|hostel|hotel|motel one|a&o|jugendherberge|reisebüro|interrail|omio|trainline)`)],
+  ["mobility", rxPrefix(String.raw`(mvg|mvv|bvg|hvv|vgn|rmv|vrr|kvb|ssb|ubahn|s-bahn|tram|verkehrsverbund|aral|shell|esso|jet tankstelle|total ?energies|tankstelle|tier|lime|voi|bolt|uber|free ?now|share ?now|miles|sixt|emmy|call a bike|nextbike|parkhaus|parkschein|parking)`)],
+  ["culture", rxPrefix(String.raw`(thalia|hugendubel|buchhandlung|bücher|books|dussmann|kino|cinema|cinemaxx|cinestar|arri|museum|pinakothek|lenbachhaus|theater|theatre|oper|philharmonie|konzert|concert|eventim|ticketmaster|galerie|ausstellung|lesung|literaturhaus|comic|vinyl|plattenladen|schallplatten)`)],
+  ["sport", rxPrefix(String.raw`(decathlon|sportscheck|intersport|sport ?2000|runners ?point|fitness|gym|mcfit|fitx|urban sports|boulder|kletter|schwimmbad|therme|yoga|pilates|crossfit|skiverleih|surf|tennis|fußball|football|bike|fahrrad|rad ?sport|nike|adidas|puma|under armour|on running)`)],
+  ["tech", rxPrefix(String.raw`(mediamarkt|media markt|saturn|cyberport|apple store|apple|conrad|gravis|notebooksbilliger|alternate|amazon|electronic|elektronik|computer|gaming|game ?stop|nintendo|playstation|steam|logitech|samsung|sony|teufel|elektro)`)],
+  ["home", rxPrefix(String.raw`(ikea|bauhaus|obi|hornbach|toom|hagebau|depot|butlers|westwing|home24|möbel|moebel|xxxlutz|höffner|segmüller|roller|poco|dehner|gartencenter|blumen|pflanzen|florist|dm|dm-drogerie|rossmann|müller|drogerie|tedi|action|wohnen|kerzen|deko)`)],
+  ["fashion", rxPrefix(String.raw`(zara|h&m|h ?& ?m|mango|uniqlo|cos|arket|weekday|monki|zalando|about you|asos|c&a|primark|peek ?& ?cloppenburg|p&c|s\.oliver|esprit|hollister|levi'?s|snipes|footlocker|deichmann|görtz|humana|vintage|second ?hand|secondhand|boutique|mode|fashion|textil)`)],
+  ["wellness", rxPrefix(String.raw`(friseur|frisör|hair|barber|salon|kosmetik|nagelstudio|nails|massage|spa|sauna|wellness|douglas|sephora|rituals|lush|parfümerie|beauty)`)],
+  ["pets", rxPrefix(String.raw`(fressnapf|zooplus|zoo ?royal|tierbedarf|tierhandlung|hundesalon|katzenfutter|hundefutter|pet shop|petshop)`)],
 ];
 
 const ITEM_RULES: Array<[Category, RegExp]> = [
