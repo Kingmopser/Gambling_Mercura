@@ -16,6 +16,7 @@ export async function requireUserId(): Promise<string> {
 export async function requireUser() {
   const id = await requireUserId();
   const user = await prisma.user.findUnique({ where: { id }, include: { photos: { orderBy: { position: "asc" } } } });
-  if (!user) redirect("/login");
+  // A valid cookie for a user that no longer exists: drop the session instead of bouncing between /login and /discover.
+  if (!user) redirect("/logout");
   return user;
 }
