@@ -1,106 +1,133 @@
 # Receipts
 
-Zeig mir deine Belege und ich sag dir, wer zu dir passt.
+Show me your receipts and I will tell you who fits you.
 
-Receipts ist eine lokal lauffähige Dating-App: Man lädt Kassenbons und Rechnungen hoch, ein Parser liest sie aus, daraus entsteht eine **Bon-Persona** (ein spielerisches Profil aus Kaufgewohnheiten), die im Dating-Profil steht und das Matching steuert.
+Receipts is a dating app built for the Mercura challenge: you upload till receipts and invoices, a parser reads them, and out comes a **Receipt Persona**, a playful profile made from your spending habits. The persona sits on your dating profile and drives the matching.
 
-## Start
+Live demo: see the Vercel URL in the repository description. Anyone can sign up there.
+
+## Run locally
 
 ```bash
-cp .env.example .env        # AUTH_SECRET setzen, MERCURA_API_KEY optional
+cp .env.example .env        # set AUTH_SECRET, MERCURA_API_KEY optional
 npm install
 npx prisma migrate dev
 npm run seed
 npm run dev
 ```
 
-Dann http://localhost:3000 öffnen.
+Then open http://localhost:3000.
 
-Weitere Befehle:
+More commands:
 
 ```bash
-npm run build   # Production-Build (inkl. prisma generate)
+npm run build   # production build (runs prisma generate first)
 npm run lint    # ESLint
-npm test        # Vitest: Kategorisierung, Persona, Matching
+npm test        # Vitest: categorisation, persona, matching
 ```
 
-## Test-Accounts
+## Test accounts
 
-Alle Seed-Accounts haben das Passwort `receipts123`.
+Every seeded account uses the password `receipts123`.
 
-| E-Mail | Name | Besonderheit |
+| Email | Name | Notes |
 | --- | --- | --- |
-| `mia@receipts.test` | Mia | Hat bereits ein Match mit Jonas, Chat mit zwei Nachrichten. Drei weitere Profile haben Mia schon geliked, ihr nächster Like wird also direkt ein Match. |
-| `jonas@receipts.test` | Jonas | Gematcht mit Mia. Drei Profile haben Jonas bereits geliked. |
+| `mia@receipts.test` | Mia | Already matched with Jonas, chat with two messages. Three more profiles have liked Mia, so her next like is an instant match. |
+| `jonas@receipts.test` | Jonas | Matched with Mia. Three profiles have already liked Jonas. |
 
-Dazu 18 weitere Demo-Profile (`lena@receipts.test`, `tom@receipts.test`, … siehe `prisma/seed.ts`), jeweils mit Belegen, Persona und Avatar.
+Plus 18 more demo profiles (`lena@receipts.test`, `tom@receipts.test`, … see `prisma/seed.ts`), each with receipts, a persona and a portrait from `public/demo`.
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript
 - Tailwind CSS 4
-- SQLite über Prisma 7 (`better-sqlite3`-Adapter)
-- Auth.js v5 mit E-Mail + Passwort (bcrypt), JWT-Sessions
-- Uploads lokal in `./uploads` (Fotos bleiben, Belege werden nach dem Parsen gelöscht)
-- Vitest für die Kernlogik
+- Prisma 7 on SQLite locally (`better-sqlite3` adapter) or Turso/libSQL in production (`@prisma/adapter-libsql`)
+- Auth.js v5 with email + password (bcrypt), JWT sessions
+- Photos in `./uploads` locally or in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set
+- Vitest for the core logic
 
 ## Mercura
 
-Der Parser ist in `src/lib/mercura/` hinter dem Interface `ReceiptParser` gekapselt. Es gibt zwei Adapter:
+The parser lives in `src/lib/mercura/` behind the `ReceiptParser` interface. Two adapters:
 
-- **`MockReceiptParser`**: liefert deterministisch (per Hash der Datei) einen von 35 realistischen Beispielbelegen. Springt automatisch ein, wenn kein Key gesetzt ist oder die API nicht antwortet.
-- **`MercuraReceiptParser`**: spricht die öffentliche Mercura-API nach [docs.mercura.ai](https://docs.mercura.ai):
-  1. `POST /tenders` (multipart `files`) liefert `202 JobAck { job_id }`
-  2. `GET /jobs/{job_id}` wird gepollt, bis `COMPLETED` oder `FAILED`
-  3. `GET /tenders/{result.request_id}` liefert `chapters[].positions[]`, die in `normalizeTender()` auf unser Belegformat gemappt werden.
+- **`MockReceiptParser`**: deterministically (by file hash) returns one of 35 realistic sample receipts. Kicks in automatically when no key is set or the API does not answer.
+- **`MercuraReceiptParser`**: talks to the public Mercura API as documented at [docs.mercura.ai](https://docs.mercura.ai):
+  1. `POST /tenders` (multipart `files`) returns `202 JobAck { job_id }`
+  2. `GET /jobs/{job_id}` is polled until `COMPLETED` or `FAILED`
+  3. `GET /tenders/{result.request_id}` returns `chapters[].positions[]`, mapped onto our receipt format in `normalizeTender()`.
 
-  Auth-Header laut Doku: `Authorization: Bearer <key>`.
+  Auth header per the docs: `Authorization: Bearer <key>`.
 
-### Von Mock auf die echte API umstellen
+### Switching from mock to the real API
 
-1. In `.env` den Key eintragen: `MERCURA_API_KEY="…"`.
-2. Optional `MERCURA_BASE_URL` setzen (Default: `https://prod-euapi.mercura.ai/api/public/v1`, die US-Region ist `https://prod-usapi.mercura.ai/api/public/v1`).
-3. Dev-Server neu starten. Auf der Belege-Seite steht unten, welcher Parser aktiv ist. Jeder Beleg trägt zusätzlich `source: mock | mercura`.
+1. Put the key into `.env`: `MERCURA_API_KEY="…"`.
+2. Optionally set `MERCURA_BASE_URL` (default `https://prod-euapi.mercura.ai/api/public/v1`, the US region is `https://prod-usapi.mercura.ai/api/public/v1`).
+3. Restart the dev server. The receipts page shows which parser is active, and every receipt carries `source: mock | mercura`.
 
-Der Key wird nur serverseitig verwendet, nie geloggt und nie committet (`.env` steht in `.gitignore`).
+The key is used server-side only, never logged and never committed (`.env` is gitignored).
 
-**Stand beim Bauen:** Der zur Verfügung gestellte Key (Prefix `mrcp_live_`) wurde von beiden dokumentierten Hosts mit `401 UNAUTHORIZED / Invalid API key` abgelehnt; die Doku beschreibt Keys mit Prefix `mrc_live_`. Solange das nicht geklärt ist, greift automatisch der Mock. Falls Mercura für die Challenge einen anderen Host nutzt, reicht `MERCURA_BASE_URL` anzupassen.
+**Status at build time:** the key provided for the challenge (prefix `mrcp_live_`) was rejected by both documented hosts with `401 UNAUTHORIZED / Invalid API key`; the docs describe keys with prefix `mrc_live_`. Until that is resolved the mock takes over automatically. If Mercura uses a different host for the challenge, adjusting `MERCURA_BASE_URL` is enough.
 
-## Funktionen
+## Features
 
-1. Registrierung (ab 18), Login, Logout, geschützte Routen (`src/proxy.ts`)
-2. Onboarding in sechs Schritten: Name, Alter & Stadt, Bio, Fotos, wen man sucht, Extras
-3. Beleg-Upload (PDF, JPG, PNG, max. 10 MB) mit Drag & Drop und Status (hochgeladen, wird gelesen, fertig, Fehler, verworfen)
-4. Persona: Kategorisierung regelbasiert (`src/lib/categories.ts`), Trait-Scores deterministisch (`src/lib/persona.ts`): spontan vs. planend, Homebody vs. unterwegs, Genuss vs. sparsam, Routine vs. Abwechslung. Ab drei Belegen sichtbar, Genauigkeit wächst mit jedem Beleg.
-5. Entdecken: Kartenstapel mit Like/Pass per Klick, Wischen und Pfeiltasten, sortiert nach Ähnlichkeit (`src/lib/matching.ts`). Match bei gegenseitigem Like.
-6. Chat zwischen Matches (Polling alle 3 s)
-7. Einstellungen: Profil, Fotos, Abzeichen, Belege verwalten, alle Daten löschen
+1. Sign-up (18+), login, logout, protected routes (`src/proxy.ts`)
+2. Six-step onboarding: name, age & city, bio, photos, who you are looking for, extras
+3. Receipt upload (PDF, JPG, PNG, up to 10 MB) with drag & drop, a **camera scanner** (rear camera via `getUserMedia`, native camera picker as fallback) and status (uploaded, reading, done, error, discarded)
+4. Persona: rule-based categorisation (`src/lib/categories.ts`), deterministic trait scores (`src/lib/persona.ts`): spontaneous vs. planner, homebody vs. out and about, indulgent vs. frugal, routine vs. variety. Visible from three receipts, accuracy grows with every receipt. Labels like Gourmet, Caffeine Fiend, Night Owl, Globetrotter.
+5. Discover: card stack with like/pass by click, swipe and arrow keys, sorted by similarity (`src/lib/matching.ts`). Match on mutual like.
+6. Chat between matches (polling every 3 s)
+7. Settings: profile, photos, badges, manage receipts, delete all data
+8. **Receipt-style avatar**: turn any photo into a dithered thermal-print portrait. The filter runs in the browser (`src/lib/avatar-filter.ts`); only the result is uploaded.
 
-Die Extras:
+The extras:
 
-- **Bon-Persona als Kassenbon** (Traits als Posten, Summe = Label, Barcode), als PNG teilbar (Canvas, Web Share API oder Download)
-- **Match-Bon** mit Übereinstimmung in Prozent, gemeinsamen Kategorien und „Wechselgeld“ für den größten Unterschied
-- **Date-Vorschlag** aus den gemeinsamen Kategorien
-- **Drei Eisbrecher** pro Match, per Tipp direkt in den Chat
-- **Guilty Pleasure** als selbst gewähltes Abzeichen, sonst nichts
-- **Persona-Verlauf** als Zeitleiste
-- **„Wer zahlt?“** im Profil
+- **Persona as a receipt** (traits as line items, total = label, barcode), shareable as PNG (canvas, Web Share API or download)
+- **Match receipt** with match percentage, shared categories and "change" for the biggest difference
+- **Date idea** derived from the shared categories
+- **Three icebreakers** per match, one tap sends them into the chat
+- **Guilty pleasure** as a self-chosen badge, nothing else
+- **Persona history** as a timeline
+- **"Who pays?"** on the profile
 
-## Datenschutz
+## Privacy
 
-- Andere sehen nur Persona (Label, Kurztext, vier Traits), die drei stärksten Kategorien und selbst gewählte Abzeichen. Nie Posten, Beträge, Händler, Adressen oder Kontodaten. Die Datenstruktur, die überhaupt gespeichert wird, steht in `src/lib/derive.ts`.
-- Originaldatei wird nur zum Parsen in `uploads/receipts` zwischengespeichert und direkt danach gelöscht.
-- Belege/Posten aus Apotheke, Arztpraxis, Spenden, Parteien, religiösen Einrichtungen werden erkannt (`detectSensitive`) und verworfen, sie fließen nirgends ein.
-- Einwilligung vor dem ersten Upload, Persona ist überall als Spielerei gekennzeichnet.
+- Others only see the persona (label, tagline, four traits), the three strongest categories and self-chosen badges. Never line items, amounts, merchants, addresses or account data. The structure that is stored at all is in `src/lib/derive.ts`.
+- The original receipt file is processed in memory and never written to disk or object storage.
+- Receipts and items from pharmacies, medical practices, donations, political parties and religious institutions are detected (`detectSensitive`) and discarded; they feed into nothing.
+- Consent before the first upload; the persona is labelled as a bit of fun everywhere.
 
-## Projektstruktur
+## Deploying to Vercel
+
+The app is serverless-ready. Vercel's filesystem is read-only, so:
+
+- **Database**: create a Turso database and set `DATABASE_URL="libsql://<db>-<org>.turso.io"` plus `TURSO_AUTH_TOKEN`. Apply the schema and seed it once from your machine:
+
+  ```bash
+  DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npm run migrate:remote
+  DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npm run seed
+  ```
+
+- **Photos**: create a Vercel Blob store and set `BLOB_READ_WRITE_TOKEN`. Blob URLs are unlisted but public; demo portraits ship in `public/demo`.
+- **Auth**: set `AUTH_SECRET`. `MERCURA_API_KEY` and `MERCURA_BASE_URL` are optional (mock fallback otherwise).
+
+`npm run build` runs `prisma generate` before `next build`, so no extra build step is needed.
+
+## Project structure
 
 ```
-prisma/            Schema, Migrationen, Seed
-src/app/           Routen (App Router), Server Actions, API-Routen
-src/components/    UI (Bon, Kartenstapel, Chat, Uploader, …)
-src/lib/           Kernlogik: categories, derive, persona, matching, bon, mercura/
+prisma/            schema, migrations, seed
+scripts/           migrate-remote.ts (applies migrations to Turso)
+src/app/           routes (App Router), server actions, API routes
+src/components/    UI (receipt, card stack, chat, uploader, scanner, …)
+src/lib/           core logic: categories, derive, persona, matching, bon, mercura/, avatar-filter
 src/lib/*.test.ts  Vitest
-fixtures/          Beispiel-PDFs zum Hochladen
-uploads/           lokale Uploads (gitignored)
+fixtures/          sample PDFs to upload
+public/demo/       demo portraits
+uploads/           local uploads (gitignored)
 ```
+
+## What works, what is mock-only, what is open
+
+- **Works**: everything in Features and Extras, locally and on Vercel.
+- **Mock-only**: receipt parsing, because the provided Mercura key is rejected with 401. The real adapter is implemented per the docs and switches on automatically once a valid key is configured.
+- **Open**: Mercura key validation with the challenge team; real-time chat (currently polling); image pre-processing (crop/deskew) for camera scans before they are sent to the parser.

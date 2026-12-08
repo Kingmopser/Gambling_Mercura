@@ -8,7 +8,7 @@ import { requireOnboardedUser } from "@/lib/guards";
 import { isMercuraConfigured } from "@/lib/mercura";
 import { MIN_RECEIPTS, personaFromJson } from "@/lib/persona";
 
-export const metadata: Metadata = { title: "Belege" };
+export const metadata: Metadata = { title: "Receipts" };
 
 export default async function ReceiptsPage() {
   const user = await requireOnboardedUser();
@@ -18,29 +18,29 @@ export default async function ReceiptsPage() {
 
   if (!user.consentAt) {
     return (
-      <AppShell title="Belege">
+      <AppShell title="Receipts">
         <div className="bon mt-4">
-          <div className="bon-title">Einwilligung</div>
+          <div className="bon-title">Consent</div>
           <hr className="bon-rule" />
           <div className="font-sans space-y-3 text-ink-soft">
-            <p>Bevor du den ersten Beleg hochlädst:</p>
+            <p>Before you upload your first receipt:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li>Belege werden maschinell ausgelesen, bei konfiguriertem Key über die Mercura-API, sonst über einen lokalen Demo-Parser.</li>
-              <li>Gespeichert werden nur abgeleitete Daten (Kategorien, Zeitpunkt, Summe, Anzahl Posten). Die Datei wird danach gelöscht.</li>
-              <li>Posten aus Apotheke, Arztpraxis, Spenden, Parteien und religiösen Einrichtungen werden verworfen.</li>
-              <li>Andere sehen nur deine Persona, Kategorien und selbst gewählte Abzeichen.</li>
-              <li>Die Persona ist eine Spielerei, keine psychologische Einschätzung.</li>
+              <li>Receipts are read automatically, via the Mercura API when a key is configured, otherwise via a local demo parser.</li>
+              <li>Only derived data is stored (categories, time, total, number of items). The file itself is never kept.</li>
+              <li>Items from pharmacies, medical practices, donations, political parties and religious institutions are discarded.</li>
+              <li>Others only see your persona, categories and badges you choose yourself.</li>
+              <li>The persona is just for fun, not a psychological assessment.</li>
             </ul>
             <p>
-              <Link href="/datenschutz" className="underline font-bold text-ink">
-                Alle Details
+              <Link href="/privacy" className="underline font-bold text-ink">
+                All details
               </Link>
             </p>
           </div>
           <hr className="bon-rule" />
           <form action={giveConsentAction}>
             <button type="submit" className="btn btn-signal w-full font-sans">
-              Einverstanden, weiter
+              I agree, continue
             </button>
           </form>
         </div>
@@ -49,7 +49,7 @@ export default async function ReceiptsPage() {
   }
 
   return (
-    <AppShell title="Belege">
+    <AppShell title="Receipts">
       <div className="space-y-5 mt-2">
         <ProgressNote done={done} hasPersona={!!persona} />
         <ReceiptUploader
@@ -68,7 +68,7 @@ export default async function ReceiptsPage() {
           }))}
         />
         <p className="text-xs text-muted">
-          Parser: {isMercuraConfigured() ? "Mercura-API, mit automatischem Mock-Fallback" : "Mock-Adapter (kein MERCURA_API_KEY gesetzt)"}.
+          Parser: {isMercuraConfigured() ? "Mercura API with automatic mock fallback" : "mock adapter (no MERCURA_API_KEY set)"}.
         </p>
       </div>
     </AppShell>
@@ -79,9 +79,9 @@ function ProgressNote({ done, hasPersona }: { done: number; hasPersona: boolean 
   if (hasPersona) {
     return (
       <p className="notice">
-        Deine Persona basiert auf <span className="num font-bold">{done}</span> Belegen und wird mit jedem weiteren genauer.{" "}
+        Your persona is based on <span className="num font-bold">{done}</span> receipts and gets sharper with every new one.{" "}
         <Link href="/persona" className="underline font-bold">
-          Persona ansehen
+          View persona
         </Link>
       </p>
     );
@@ -89,7 +89,7 @@ function ProgressNote({ done, hasPersona }: { done: number; hasPersona: boolean 
   const left = Math.max(0, MIN_RECEIPTS - done);
   return (
     <p className="notice">
-      Noch <span className="num font-bold">{left}</span> {left === 1 ? "Beleg" : "Belege"} bis zur Persona.
+      <span className="num font-bold">{left}</span> more {left === 1 ? "receipt" : "receipts"} until your persona is printed.
     </p>
   );
 }

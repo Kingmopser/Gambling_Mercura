@@ -52,7 +52,7 @@ describe("match bon", () => {
   it("finds shared categories and a fitting date", () => {
     const shared = sharedCategories(bookworm, foodie);
     expect(shared).toContain("coffee");
-    expect(suggestDate(["coffee", "culture"])).toMatch(/Buchladen/);
+    expect(suggestDate(["coffee", "culture"])).toMatch(/Bookshop/);
   });
   it("builds a complete bon deterministically", () => {
     const a = buildMatchBon({ name: "Mia", persona: foodie }, { name: "Jo", persona: foodie2 }, "seed-1");

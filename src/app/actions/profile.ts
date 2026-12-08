@@ -16,12 +16,12 @@ const GENDERS = ["woman", "man", "nonbinary"] as const;
 const LOOKING = ["women", "men", "everyone"] as const;
 
 const profileSchema = z.object({
-  name: z.string().trim().min(2, "Bitte einen Namen mit mindestens 2 Zeichen angeben.").max(40, "Der Name ist zu lang."),
-  age: z.coerce.number().int().min(18, "Receipts ist erst ab 18.").max(120, "Bitte ein realistisches Alter angeben."),
-  city: z.string().trim().min(2, "Bitte eine Stadt angeben.").max(60),
-  bio: z.string().trim().max(300, "Die Bio darf höchstens 300 Zeichen haben.").optional().default(""),
-  gender: z.enum(GENDERS, { message: "Bitte auswählen, wer du bist." }),
-  lookingFor: z.enum(LOOKING, { message: "Bitte auswählen, wen du suchst." }),
+  name: z.string().trim().min(2, "Please enter a name with at least 2 characters.").max(40, "That name is too long."),
+  age: z.coerce.number().int().min(18, "Receipts is 18+ only.").max(120, "Please enter a realistic age."),
+  city: z.string().trim().min(2, "Please enter a city.").max(60),
+  bio: z.string().trim().max(300, "The bio can have at most 300 characters.").optional().default(""),
+  gender: z.enum(GENDERS, { message: "Please select who you are." }),
+  lookingFor: z.enum(LOOKING, { message: "Please select who you are looking for." }),
   whoPays: z.string().optional(),
   guiltyPleasure: z.string().optional(),
 });
@@ -43,7 +43,7 @@ export async function saveProfileAction(_prev: FormState, formData: FormData): P
     whoPays: formData.get("whoPays") ?? undefined,
     guiltyPleasure: formData.get("guiltyPleasure") ?? undefined,
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Ungültige Eingabe." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const d = parsed.data;
   await prisma.user.update({
     where: { id: userId },

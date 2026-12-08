@@ -15,7 +15,7 @@ export function ShareBonButton({ persona, name, guiltyPleasure }: { persona: Per
       const blob = await renderBon(persona, name, guiltyPleasure ?? null);
       const file = new File([blob], `bon-persona-${name.toLowerCase()}.png`, { type: "image/png" });
       if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Meine Bon-Persona", text: `Meine Bon-Persona: ${persona.label}` });
+        await navigator.share({ files: [file], title: "My receipt persona", text: `My receipt persona: ${persona.label}` });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -31,7 +31,7 @@ export function ShareBonButton({ persona, name, guiltyPleasure }: { persona: Per
 
   return (
     <button type="button" className="btn w-full" onClick={share} disabled={busy}>
-      <IconShare /> {busy ? "Erstellt Bild" : "Als Bild teilen"}
+      <IconShare /> {busy ? "Rendering image" : "Share as image"}
     </button>
   );
 }
@@ -40,9 +40,9 @@ async function renderBon(persona: Persona, name: string, guiltyPleasure: string 
   const W = 720;
   const pad = 56;
   const lines: Array<{ l: string; r?: string; bold?: boolean; big?: boolean; muted?: boolean; rule?: boolean; center?: boolean }> = [];
-  lines.push({ l: "BON-PERSONA", bold: true, big: true, center: true });
+  lines.push({ l: "RECEIPT PERSONA", bold: true, big: true, center: true });
   lines.push({ l: name.toUpperCase(), muted: true, center: true });
-  lines.push({ l: `${new Date().toLocaleDateString("de-DE")} · ${persona.receiptCount} BELEGE`, muted: true, center: true });
+  lines.push({ l: `${new Date().toLocaleDateString("en-GB")} · ${persona.receiptCount} RECEIPTS`, muted: true, center: true });
   lines.push({ l: "", rule: true });
   for (const k of TRAIT_KEYS) {
     const v = persona.traits[k];
@@ -55,9 +55,9 @@ async function renderBon(persona: Persona, name: string, guiltyPleasure: string 
   }
   if (guiltyPleasure) lines.push({ l: "GUILTY PLEASURE", r: CATEGORY_LABELS[guiltyPleasure as Category] ?? guiltyPleasure });
   lines.push({ l: "", rule: true });
-  lines.push({ l: "SUMME", r: persona.label, bold: true, big: true });
+  lines.push({ l: "TOTAL", r: persona.label, bold: true, big: true });
   lines.push({ l: "", rule: true });
-  lines.push({ l: "receipts · Spielerei, keine Psychologie", muted: true, center: true });
+  lines.push({ l: "receipts · just for fun, not psychology", muted: true, center: true });
 
   const lineH = 40;
   const H = pad * 2 + lines.length * lineH + 120;

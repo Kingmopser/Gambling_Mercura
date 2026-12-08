@@ -2,14 +2,14 @@ import { CATEGORY_LABELS, GUILTY_PLEASURE_OPTIONS } from "@/lib/categories";
 import { WHO_PAYS_OPTIONS } from "@/lib/bon";
 
 export const GENDER_OPTIONS = [
-  { value: "woman", label: "Frau" },
-  { value: "man", label: "Mann" },
-  { value: "nonbinary", label: "Nicht-binär" },
+  { value: "woman", label: "Woman" },
+  { value: "man", label: "Man" },
+  { value: "nonbinary", label: "Non-binary" },
 ];
 export const LOOKING_OPTIONS = [
-  { value: "women", label: "Frauen" },
-  { value: "men", label: "Männer" },
-  { value: "everyone", label: "Alle" },
+  { value: "women", label: "Women" },
+  { value: "men", label: "Men" },
+  { value: "everyone", label: "Everyone" },
 ];
 
 export function RadioChips({
@@ -40,7 +40,7 @@ export function GuiltyPleasureChips({ defaultValue }: { defaultValue?: string | 
   return (
     <RadioChips
       name="guiltyPleasure"
-      allowNone="Keins zeigen"
+      allowNone="Show none"
       defaultValue={defaultValue}
       options={GUILTY_PLEASURE_OPTIONS.map((c) => ({ value: c, label: CATEGORY_LABELS[c] }))}
     />
@@ -48,5 +48,5 @@ export function GuiltyPleasureChips({ defaultValue }: { defaultValue?: string | 
 }
 
 export function WhoPaysChips({ defaultValue }: { defaultValue?: string | null }) {
-  return <RadioChips name="whoPays" allowNone="Keine Angabe" defaultValue={defaultValue} options={WHO_PAYS_OPTIONS} />;
+  return <RadioChips name="whoPays" allowNone="Rather not say" defaultValue={defaultValue} options={WHO_PAYS_OPTIONS} />;
 }

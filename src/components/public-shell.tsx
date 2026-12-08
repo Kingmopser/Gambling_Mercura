@@ -9,7 +9,7 @@ export function PublicShell({ children, title }: { children: React.ReactNode; ti
           <IconReceipt /> Receipts
         </Link>
         <Link href="/login" className="text-sm font-bold underline">
-          Anmelden
+          Sign in
         </Link>
       </header>
       <main className="flex-1 px-5 pb-16 max-w-md w-full mx-auto">

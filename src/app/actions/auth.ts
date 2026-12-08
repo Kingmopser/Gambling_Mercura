@@ -10,9 +10,9 @@ import { prisma } from "@/lib/db";
 export type AuthState = { error?: string } | undefined;
 
 const registerSchema = z.object({
-  email: z.string().email("Bitte eine gültige E-Mail-Adresse eingeben."),
-  password: z.string().min(8, "Das Passwort braucht mindestens 8 Zeichen."),
-  age: z.coerce.number().int().min(18, "Receipts ist erst ab 18.").max(120, "Bitte ein realistisches Alter angeben."),
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(8, "The password needs at least 8 characters."),
+  age: z.coerce.number().int().min(18, "Receipts is 18+ only.").max(120, "Please enter a realistic age."),
 });
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -21,10 +21,10 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     password: formData.get("password"),
     age: formData.get("age"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Ungültige Eingabe." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const email = parsed.data.email.toLowerCase().trim();
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) return { error: "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an." };
+  if (existing) return { error: "There is already an account with this email. Sign in instead." };
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
   await prisma.user.create({ data: { email, passwordHash, age: parsed.data.age } });
@@ -32,15 +32,15 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   try {
     await signIn("credentials", { email, password: parsed.data.password, redirect: false });
   } catch (err) {
-    if (err instanceof AuthError) return { error: "Konto angelegt, aber die Anmeldung schlug fehl. Bitte einloggen." };
+    if (err instanceof AuthError) return { error: "Account created, but signing in failed. Please sign in." };
     throw err;
   }
   redirect("/onboarding");
 }
 
 const loginSchema = z.object({
-  email: z.string().email("Bitte eine gültige E-Mail-Adresse eingeben."),
-  password: z.string().min(1, "Bitte das Passwort eingeben."),
+  email: z.string().email("Please enter a valid email address."),
+  password: z.string().min(1, "Please enter your password."),
   next: z.string().optional(),
 });
 
@@ -50,7 +50,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     password: formData.get("password"),
     next: formData.get("next") ?? undefined,
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Ungültige Eingabe." };
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   try {
     await signIn("credentials", {
       email: parsed.data.email.toLowerCase().trim(),
@@ -58,7 +58,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
       redirect: false,
     });
   } catch (err) {
-    if (err instanceof AuthError) return { error: "E-Mail oder Passwort stimmen nicht." };
+    if (err instanceof AuthError) return { error: "Email or password is wrong." };
     throw err;
   }
   const next = parsed.data.next && parsed.data.next.startsWith("/") ? parsed.data.next : "/discover";

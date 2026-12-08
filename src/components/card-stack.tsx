@@ -33,10 +33,10 @@ export function CardStack({ initial }: { initial: Candidate[] }) {
           body: JSON.stringify({ toId: top.id, liked: verdict === "like" }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) setError(json.error ?? "Das hat nicht geklappt.");
+        if (!res.ok) setError(json.error ?? "That did not work.");
         else if (json.matched) setMatch({ matchId: json.matchId, name: top.name, percentage: json.percentage });
       } catch {
-        setError("Keine Verbindung. Bitte noch einmal.");
+        setError("No connection. Please try again.");
       }
       setTimeout(() => {
         setCards((c) => c.slice(1));
@@ -80,12 +80,12 @@ export function CardStack({ initial }: { initial: Candidate[] }) {
   if (!top) {
     return (
       <div className="bon mt-6 text-center">
-        <div className="bon-title">Stapel leer</div>
+        <div className="bon-title">Stack empty</div>
         <hr className="bon-rule" />
-        <p className="font-sans text-ink-soft">Gerade niemand Neues in der Nähe. Schau später wieder rein oder lade weitere Belege hoch, damit die Sortierung genauer wird.</p>
+        <p className="font-sans text-ink-soft">Nobody new right now. Check back later or upload more receipts so the sorting gets sharper.</p>
         <hr className="bon-rule" />
         <Link href="/matches" className="btn w-full font-sans">
-          Zu deinen Matches
+          Go to your matches
         </Link>
       </div>
     );
@@ -137,14 +137,14 @@ export function CardStack({ initial }: { initial: Candidate[] }) {
       </div>
 
       <div className="flex justify-center gap-6">
-        <button type="button" className="btn btn-round" onClick={() => commit("pass")} aria-label="Pass (Pfeil links)">
+        <button type="button" className="btn btn-round" onClick={() => commit("pass")} aria-label="Pass (left arrow)">
           <IconX width={28} height={28} />
         </button>
-        <button type="button" className="btn btn-round btn-signal" onClick={() => commit("like")} aria-label="Like (Pfeil rechts)">
+        <button type="button" className="btn btn-round btn-signal" onClick={() => commit("like")} aria-label="Like (right arrow)">
           <IconHeart width={28} height={28} />
         </button>
       </div>
-      <p className="text-center text-xs text-muted">Wischen, tippen oder Pfeiltasten.</p>
+      <p className="text-center text-xs text-muted">Swipe, tap or use the arrow keys.</p>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -155,16 +155,16 @@ export function CardStack({ initial }: { initial: Candidate[] }) {
         <div className="fixed inset-0 z-40 bg-ink/70 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label="Match">
           <div className="bon pop w-full max-w-sm text-center">
             <p className="stamp mb-3">Match</p>
-            <div className="bon-title text-xl">Du und {match.name}</div>
+            <div className="bon-title text-xl">You and {match.name}</div>
             {match.percentage !== undefined && <p className="num text-4xl font-black mt-2">{match.percentage} %</p>}
-            <p className="font-sans text-ink-soft mt-2">Euer Match-Bon ist gedruckt. Mit Date-Vorschlag und Eisbrechern.</p>
+            <p className="font-sans text-ink-soft mt-2">Your match receipt is printed, with a date idea and icebreakers.</p>
             <hr className="bon-rule" />
             <div className="flex flex-col gap-2 font-sans">
               <Link href={`/matches/${match.matchId}`} className="btn btn-signal">
-                Match-Bon ansehen
+                View match receipt
               </Link>
               <button type="button" className="btn" onClick={() => setMatch(null)}>
-                Weiter entdecken
+                Keep discovering
               </button>
             </div>
           </div>

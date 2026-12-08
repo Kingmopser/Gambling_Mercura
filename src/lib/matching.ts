@@ -64,8 +64,8 @@ export function biggestDifference(a: Persona, b: Persona, nameA: string, nameB: 
   const aHigh = a.traits[best] >= b.traits[best];
   const description =
     bestDelta < 10
-      ? `Fast gleich auf bei „${meta.label}“. Kaum Wechselgeld.`
-      : `${aHigh ? nameA : nameB} ist ${meta.high}, ${aHigh ? nameB : nameA} eher ${meta.low}.`;
+      ? `Almost level on "${meta.label}". Hardly any change.`
+      : `${aHigh ? nameA : nameB} is ${meta.high}, ${aHigh ? nameB : nameA} more ${meta.low}.`;
   return { key: best, label: meta.label, delta: bestDelta, description };
 }
 

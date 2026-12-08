@@ -33,11 +33,11 @@ export type DeriveResult =
   | { kind: "discarded"; reason: SensitiveReason };
 
 export const SENSITIVE_REASON_LABEL: Record<SensitiveReason, string> = {
-  pharmacy: "Apotheke",
-  medical: "Arztpraxis",
-  donation: "Spende",
-  political: "Partei",
-  religious: "religiöse Einrichtung",
+  pharmacy: "pharmacy",
+  medical: "medical practice",
+  donation: "donation",
+  political: "political party",
+  religious: "religious institution",
 };
 
 export function deriveReceipt(parsed: ParsedReceipt): DeriveResult {

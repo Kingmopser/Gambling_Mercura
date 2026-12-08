@@ -6,7 +6,7 @@ import { requireOnboardedUser } from "@/lib/guards";
 import { personaFromJson } from "@/lib/persona";
 import { discoverCandidates } from "@/lib/profiles";
 
-export const metadata: Metadata = { title: "Entdecken" };
+export const metadata: Metadata = { title: "Discover" };
 
 export default async function DiscoverPage() {
   const user = await requireOnboardedUser();
@@ -14,14 +14,14 @@ export default async function DiscoverPage() {
 
   if (!persona) {
     return (
-      <AppShell title="Entdecken">
+      <AppShell title="Discover">
         <div className="bon mt-6 text-center">
-          <div className="bon-title">Erst die Persona</div>
+          <div className="bon-title">Persona first</div>
           <hr className="bon-rule" />
-          <p className="font-sans text-ink-soft">Entdecken sortiert nach Ähnlichkeit deiner Persona. Dafür brauchst du mindestens drei ausgewertete Belege.</p>
+          <p className="font-sans text-ink-soft">Discover sorts people by how similar their persona is to yours. You need at least three analysed receipts for that.</p>
           <hr className="bon-rule" />
           <Link href="/receipts" className="btn btn-signal w-full font-sans">
-            Belege hochladen
+            Upload receipts
           </Link>
         </div>
       </AppShell>
@@ -30,7 +30,7 @@ export default async function DiscoverPage() {
 
   const candidates = await discoverCandidates(user.id);
   return (
-    <AppShell title="Entdecken">
+    <AppShell title="Discover">
       <div className="mt-2">
         <CardStack initial={candidates} />
       </div>

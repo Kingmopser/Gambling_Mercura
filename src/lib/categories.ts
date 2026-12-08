@@ -24,21 +24,21 @@ export const CATEGORY_KEYS = [
 export type Category = (typeof CATEGORY_KEYS)[number];
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  food_out: "Essen gehen",
-  groceries: "Lebensmittel",
-  coffee: "Kaffee",
-  travel: "Reisen",
-  culture: "Kultur",
-  sport: "Sport",
-  tech: "Technik",
-  home: "Zuhause",
-  fashion: "Mode",
-  nightlife: "Nachtleben",
-  mobility: "Mobilität",
+  food_out: "Eating out",
+  groceries: "Groceries",
+  coffee: "Coffee",
+  travel: "Travel",
+  culture: "Culture",
+  sport: "Sports",
+  tech: "Tech",
+  home: "Home",
+  fashion: "Fashion",
+  nightlife: "Nightlife",
+  mobility: "Mobility",
   wellness: "Wellness",
-  sweets: "Süßes",
-  pets: "Haustier",
-  other: "Sonstiges",
+  sweets: "Sweets",
+  pets: "Pets",
+  other: "Other",
 };
 
 /** Categories a user may pick as guilty pleasure badge. */

@@ -12,42 +12,42 @@ export interface MatchBon {
 }
 
 const PAIR_DATES: Array<[Category, Category, string]> = [
-  ["coffee", "culture", "Buchladen-Café: erst getrennt stöbern, dann die Funde beim Flat White vergleichen."],
-  ["food_out", "nightlife", "Tapas teilen, dann in die Bar nebenan. Wer die letzte Olive nimmt, zahlt den ersten Drink."],
-  ["sport", "coffee", "Bouldern, bis die Unterarme brennen, danach Cappuccino mit zittrigen Händen."],
-  ["travel", "culture", "Regionalbahn in die nächste Stadt, ein Museum, ein Spaziergang, letzter Zug zurück."],
-  ["groceries", "home", "Zusammen über den Wochenmarkt, dann kochen. Jeder bringt ein Rezept mit."],
-  ["groceries", "food_out", "Markt am Vormittag, Mittagessen beim Stand mit der längsten Schlange."],
-  ["sweets", "coffee", "Eisdielen-Hopping: drei Sorten, drei Meinungen, ein Espresso zum Schluss."],
-  ["culture", "nightlife", "Spätvorstellung im Kino, danach Negroni und Streit über das Ende."],
-  ["tech", "coffee", "Café mit Steckdosen. Jeder bringt sein Lieblings-Gadget zum Angeben mit."],
-  ["sport", "food_out", "Erst eine Runde um die Isar, dann Ramen als Belohnung."],
-  ["home", "culture", "Flohmarkt am Sonntag, auf der Suche nach dem einen Bilderrahmen."],
-  ["travel", "food_out", "Streetfood-Tour durch das Viertel, in dem ihr beide noch nie wart."],
-  ["fashion", "coffee", "Second-Hand-Läden abklappern, mit Kaffee in der Hand und Veto-Recht."],
-  ["nightlife", "sweets", "Cocktailbar mit Dessertkarte. Zwei Löffel, ein Teller."],
-  ["wellness", "coffee", "Sauna am Nachmittag, danach Kaffee und Ruhe."],
-  ["pets", "coffee", "Hunde-Café. Auch ohne eigenen Hund."],
-  ["culture", "sweets", "Lesung im Literaturhaus, davor Franzbrötchen von der Bäckerei um die Ecke."],
-  ["mobility", "culture", "Mit dem Deutschlandticket ins Blaue, erstes Museum gewinnt."],
+  ["coffee", "culture", "Bookshop café: browse separately, then compare your finds over a flat white."],
+  ["food_out", "nightlife", "Share tapas, then the bar next door. Whoever takes the last olive buys the first drink."],
+  ["sport", "coffee", "Bouldering until your forearms burn, then cappuccino with shaky hands."],
+  ["travel", "culture", "Regional train to the next town, one museum, one walk, last train back."],
+  ["groceries", "home", "Hit the farmers' market together, then cook. Everyone brings a recipe."],
+  ["groceries", "food_out", "Market in the morning, lunch at the stall with the longest queue."],
+  ["sweets", "coffee", "Gelato hopping: three flavours, three opinions, one espresso to finish."],
+  ["culture", "nightlife", "Late screening at the cinema, then a Negroni and an argument about the ending."],
+  ["tech", "coffee", "A café with power sockets. Everyone brings their favourite gadget to show off."],
+  ["sport", "food_out", "A run along the river first, ramen as the reward."],
+  ["home", "culture", "Sunday flea market, hunting for that one picture frame."],
+  ["travel", "food_out", "Street food tour through the neighbourhood neither of you has been to."],
+  ["fashion", "coffee", "Second-hand shops with coffee in hand and mutual veto rights."],
+  ["nightlife", "sweets", "A cocktail bar with a dessert menu. Two spoons, one plate."],
+  ["wellness", "coffee", "Sauna in the afternoon, then coffee and quiet."],
+  ["pets", "coffee", "Dog café. Even without a dog of your own."],
+  ["culture", "sweets", "A reading at the literature house, cinnamon buns from the bakery around the corner first."],
+  ["mobility", "culture", "Public transport into the unknown, first museum wins."],
 ];
 
 const SINGLE_DATES: Record<Category, string> = {
-  food_out: "Ein Lokal, in dem noch keiner von euch war. Bestellt wird für den anderen.",
-  groceries: "Gemeinsam einkaufen und kochen. Der Einkaufszettel ist der Gesprächsleitfaden.",
-  coffee: "Kaffee-Crawl: drei Röstereien, drei Espressi, ein Urteil.",
-  travel: "Tagesausflug mit dem Zug. Ziel per Münzwurf.",
-  culture: "Museum am Donnerstagabend, wenn es leer ist. Danach Debatte.",
-  sport: "Eine Runde Bouldern oder Laufen, danach etwas zu essen.",
-  tech: "Ein Nachmittag im Elektronikmarkt, nur gucken. Angeblich.",
-  home: "Pflanzenladen, dann gemeinsam umtopfen.",
-  fashion: "Vintage-Läden, jeder sucht ein Teil für den anderen aus.",
-  nightlife: "Eine Bar mit guter Karte, ein Drink, mal sehen, was dann kommt.",
-  mobility: "Fahrradtour an den Stadtrand mit Picknick im Rucksack.",
-  wellness: "Therme oder Sauna, danach Tee.",
-  sweets: "Eisdiele, dann Spaziergang. Klassiker.",
-  pets: "Spaziergang mit Hund. Geliehen oder eigener.",
-  other: "Kaffee trinken und Belege vergleichen.",
+  food_out: "A restaurant neither of you has tried. You order for each other.",
+  groceries: "Shop and cook together. The shopping list is the conversation guide.",
+  coffee: "Coffee crawl: three roasteries, three espressos, one verdict.",
+  travel: "Day trip by train. Destination by coin toss.",
+  culture: "Museum on a Thursday evening when it is empty. Debate afterwards.",
+  sport: "A bouldering or running session, then something to eat.",
+  tech: "An afternoon at the electronics store, just looking. Allegedly.",
+  home: "Plant shop, then repotting together.",
+  fashion: "Vintage shops, each picking one piece for the other.",
+  nightlife: "A bar with a good menu, one drink, let's see where it goes.",
+  mobility: "Bike ride to the edge of town with a picnic in the backpack.",
+  wellness: "Thermal baths or sauna, then tea.",
+  sweets: "Gelato, then a walk. A classic.",
+  pets: "A walk with a dog. Borrowed or your own.",
+  other: "Coffee and comparing receipts.",
 };
 
 export function suggestDate(shared: Category[]): string {
@@ -59,31 +59,31 @@ export function suggestDate(shared: Category[]): string {
 }
 
 const ICEBREAKERS: Record<Category, string[]> = {
-  food_out: ["Welches Lokal würdest du nie wieder verlassen, wenn du müsstest?", "Teller teilen oder jeder sein eigener Gourmet?"],
-  groceries: ["Einkaufszettel oder Bauchgefühl im Supermarkt?", "Was liegt bei dir immer im Einkaufskorb, egal was?"],
-  coffee: ["Filterkaffee oder Espresso: Grundsatzfrage.", "Wie viele Kaffees am Tag sind noch sozial verträglich?"],
-  travel: ["Wohin ging die letzte spontane Zugfahrt?", "Packst du am Abend vorher oder eine Woche vorher?"],
-  culture: ["Letztes Buch, das du nicht aus der Hand legen konntest?", "Kino allein: traurig oder Luxus?"],
-  sport: ["Welcher Sport hat dich zuletzt richtig fertig gemacht?", "Morgens trainieren oder niemals vor 18 Uhr?"],
-  tech: ["Welches Gadget hat dein Leben ehrlich verbessert?", "Kabelsalat-Schublade: ja oder nein?"],
-  home: ["Wie viele Pflanzen sind zu viele Pflanzen?", "Kerzen: Deko oder Lebenseinstellung?"],
-  fashion: ["Lieblingsstück, das du zu oft trägst?", "Second Hand oder neu, und warum?"],
-  nightlife: ["Signature Drink?", "Letzte Bar, die dich positiv überrascht hat?"],
-  mobility: ["Fahrrad, Öffis oder Auto: Glaubensfrage?", "Beste Zugstrecke, die du kennst?"],
-  wellness: ["Sauna-Aufguss: Pflicht oder Folter?", "Was ist dein ehrlichstes Verwöhnprogramm?"],
-  sweets: ["Lieblingseissorte, keine Ausreden.", "Süß zum Frühstück: Ja, und?"],
-  pets: ["Wer wohnt bei dir und hat Fell?", "Katzen- oder Hundemensch, und warum beides?"],
-  other: ["Was war der seltsamste Beleg der letzten Woche?"],
+  food_out: ["Which restaurant would you never leave if you had to pick one?", "Sharing plates or everyone their own gourmet?"],
+  groceries: ["Shopping list or gut feeling at the supermarket?", "What is always in your basket, no matter what?"],
+  coffee: ["Filter or espresso: the fundamental question.", "How many coffees a day are still socially acceptable?"],
+  travel: ["Where did your last spontaneous train ride go?", "Do you pack the night before or a week ahead?"],
+  culture: ["Last book you could not put down?", "Cinema alone: sad or luxury?"],
+  sport: ["Which sport last properly wrecked you?", "Morning workouts or never before 6 pm?"],
+  tech: ["Which gadget has honestly improved your life?", "Cable drawer of chaos: yes or no?"],
+  home: ["How many plants are too many plants?", "Candles: decor or a way of life?"],
+  fashion: ["Favourite piece you wear far too often?", "Second-hand or new, and why?"],
+  nightlife: ["Signature drink?", "Last bar that positively surprised you?"],
+  mobility: ["Bike, public transport or car: a matter of faith?", "Best train route you know?"],
+  wellness: ["Sauna infusions: essential or torture?", "What is your most honest treat-yourself routine?"],
+  sweets: ["Favourite gelato flavour, no excuses.", "Sweet for breakfast: yes, and?"],
+  pets: ["Who lives with you and has fur?", "Cat or dog person, and why both?"],
+  other: ["What was the strangest receipt of your week?"],
 };
 
 export function buildIcebreakers(shared: Category[], difference: TraitDifference, seed: string): string[] {
   const pool: string[] = [];
   for (const c of shared) pool.push(...ICEBREAKERS[c]);
   if (difference.delta >= 10) {
-    pool.push(`Euer größter Unterschied laut Bon: ${difference.label}. Wer hat recht?`);
+    pool.push(`Your biggest difference according to the receipt: ${difference.label}. Who is right?`);
   }
-  pool.push("Welcher Beleg der letzten Woche erzählt am meisten über dich?");
-  pool.push("Wer zahlt beim ersten Date? Deine Profil-Antwort zählt nicht.");
+  pool.push("Which receipt from last week says the most about you?");
+  pool.push("Who pays on the first date? Your profile answer does not count.");
   // Deterministic pick based on seed so a match always sees the same three.
   const hash = Array.from(seed).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const picked: string[] = [];
@@ -117,11 +117,11 @@ export function categoryLabels(cats: Category[]): string[] {
 }
 
 export const WHO_PAYS_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "invite", label: "Ich lade ein." },
-  { value: "split", label: "Getrennt, bitte." },
-  { value: "asker", label: "Wer fragt, zahlt." },
-  { value: "coin", label: "Münze werfen." },
-  { value: "longest", label: "Wer den längeren Bon hat." },
+  { value: "invite", label: "My treat." },
+  { value: "split", label: "Split it, please." },
+  { value: "asker", label: "Whoever asked pays." },
+  { value: "coin", label: "Coin toss." },
+  { value: "longest", label: "Whoever has the longer receipt." },
 ];
 
 export function whoPaysLabel(value: string | null | undefined): string | null {

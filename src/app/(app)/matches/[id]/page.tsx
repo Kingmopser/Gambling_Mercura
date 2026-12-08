@@ -20,27 +20,27 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   if (!match) notFound();
   const other = match.userAId === user.id ? match.userB : match.userA;
   const bon = JSON.parse(match.bonJson) as MatchBon;
-  const me = user.name ?? "Du";
+  const me = user.name ?? "You";
 
   return (
     <AppShell title={other.name ?? "Match"} back="/matches">
       <div className="space-y-6 mt-2">
-        <article className="bon" aria-label="Match-Bon">
-          <div className="bon-title">Match-Bon</div>
+        <article className="bon" aria-label="Match receipt">
+          <div className="bon-title">Match Receipt</div>
           <div className="text-center bon-muted">
             {me.toUpperCase()} &amp; {(other.name ?? "").toUpperCase()}
           </div>
-          <div className="text-center bon-muted">{match.createdAt.toLocaleDateString("de-DE")}</div>
+          <div className="text-center bon-muted">{match.createdAt.toLocaleDateString("en-GB")}</div>
           <hr className="bon-rule" />
           <div className="bon-row text-2xl font-black">
-            <span>ÜBEREINSTIMMUNG</span>
+            <span>MATCH SCORE</span>
             <span className="text-signal">{bon.percentage} %</span>
           </div>
           <hr className="bon-rule" />
-          <div className="bon-muted mb-1">GEMEINSAME KATEGORIEN</div>
+          <div className="bon-muted mb-1">SHARED CATEGORIES</div>
           {bon.shared.length === 0 ? (
             <div className="bon-row">
-              <span>KEINE GEMEINSAMEN POSTEN</span>
+              <span>NO SHARED ITEMS</span>
               <span>0</span>
             </div>
           ) : (
@@ -53,12 +53,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           )}
           <hr className="bon-rule" />
           <div className="bon-row">
-            <span>WECHSELGELD</span>
-            <span>{bon.difference.delta} Pkt.</span>
+            <span>CHANGE</span>
+            <span>{bon.difference.delta} pts</span>
           </div>
           <p className="font-sans text-sm text-ink-soft">{bon.difference.description}</p>
           <hr className="bon-rule" />
-          <div className="bon-muted mb-1">DATE-VORSCHLAG</div>
+          <div className="bon-muted mb-1">DATE IDEA</div>
           <p className="font-sans font-bold">{bon.dateSuggestion}</p>
           <hr className="bon-rule" />
           <Barcode value={match.id} />

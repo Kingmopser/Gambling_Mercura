@@ -15,10 +15,10 @@ export const TRAIT_KEYS = ["spontaneity", "outgoing", "indulgence", "variety"] a
 export type TraitKey = (typeof TRAIT_KEYS)[number];
 
 export const TRAIT_META: Record<TraitKey, { low: string; high: string; label: string }> = {
-  spontaneity: { low: "planend", high: "spontan", label: "Spontan vs. planend" },
-  outgoing: { low: "Homebody", high: "unterwegs", label: "Homebody vs. unterwegs" },
-  indulgence: { low: "sparsam", high: "Genuss", label: "Genuss vs. sparsam" },
-  variety: { low: "Routine", high: "Abwechslung", label: "Routine vs. Abwechslung" },
+  spontaneity: { low: "planner", high: "spontaneous", label: "Spontaneous vs. planner" },
+  outgoing: { low: "homebody", high: "out and about", label: "Homebody vs. out and about" },
+  indulgence: { low: "frugal", high: "indulgent", label: "Indulgent vs. frugal" },
+  variety: { low: "routine", high: "variety", label: "Routine vs. variety" },
 };
 
 export interface Persona {
@@ -119,53 +119,53 @@ function computeVariety(receipts: DerivedReceipt[], shares: Partial<Record<Categ
 
 export const BASE_LABELS: Record<Category, string> = {
   food_out: "Gourmet",
-  groceries: "Vorratsprofi",
-  coffee: "Koffeinjunkie",
+  groceries: "Pantry Pro",
+  coffee: "Caffeine Fiend",
   travel: "Globetrotter",
-  culture: "Kulturkopf",
-  sport: "Sportskanone",
-  tech: "Gadget-Nerd",
-  home: "Nestbau-Profi",
-  fashion: "Stilikone",
-  nightlife: "Nachteule",
-  mobility: "Pendelprofi",
-  wellness: "Spa-Seele",
-  sweets: "Naschkatze",
-  pets: "Fellnasen-Fan",
-  other: "Rätselbon",
+  culture: "Culture Vulture",
+  sport: "Gym Rat",
+  tech: "Gadget Nerd",
+  home: "Nest Builder",
+  fashion: "Style Icon",
+  nightlife: "Night Owl",
+  mobility: "Commuter Pro",
+  wellness: "Spa Soul",
+  sweets: "Sweet Tooth",
+  pets: "Pet Parent",
+  other: "Mystery Receipt",
 };
 
 const PREFIX: Record<TraitKey, { low: string; high: string }> = {
-  spontaneity: { low: "Plan-", high: "Spontan-" },
-  outgoing: { low: "Sofa-", high: "Stadt-" },
-  indulgence: { low: "Spar-", high: "Luxus-" },
-  variety: { low: "Stamm-", high: "Zufalls-" },
+  spontaneity: { low: "Planned ", high: "Spontaneous " },
+  outgoing: { low: "Couch ", high: "Downtown " },
+  indulgence: { low: "Thrifty ", high: "Luxury " },
+  variety: { low: "Regular ", high: "Wildcard " },
 };
 
 const TAGLINE_BY_CATEGORY: Record<Category, string> = {
-  food_out: "Isst sich durch die Stadt und hat zu jedem Lokal eine Meinung.",
-  groceries: "Der Kühlschrank ist immer voll, der Einkaufszettel abgehakt.",
-  coffee: "Kennt die Baristas beim Vornamen und den Milchschaum nach Konsistenz.",
-  travel: "Der nächste Bon hat wahrscheinlich eine andere Postleitzahl.",
-  culture: "Bücher, Kino, Ausstellungen: der Bon ist ein Feuilleton.",
-  sport: "Zwischen Boulderhalle und Laufschuhen bleibt wenig Kassenbon übrig.",
-  tech: "Kabel, Gadgets, Zubehör. Alles bestens vernetzt.",
-  home: "Baut sich ein Zuhause, in dem jede Kerze einen Platz hat.",
-  fashion: "Der Kleiderschrank kennt keine Routine.",
-  nightlife: "Die besten Bons entstehen nach 22 Uhr.",
-  mobility: "Immer in Bewegung, selten länger an einem Ort.",
-  wellness: "Gönnt sich und findet das völlig richtig.",
-  sweets: "Jeder Bon endet mit etwas Süßem.",
-  pets: "Mindestens ein Posten pro Bon gehört einem Vierbeiner.",
-  other: "Die Belege erzählen eine Geschichte, nur noch nicht welche.",
+  food_out: "Eats their way across town and has an opinion about every place.",
+  groceries: "The fridge is always full and the shopping list always ticked off.",
+  coffee: "Knows the baristas by name and the milk foam by texture.",
+  travel: "The next receipt will probably have a different postcode.",
+  culture: "Books, cinema, exhibitions: this receipt reads like a culture section.",
+  sport: "Between the climbing gym and running shoes there is little receipt left.",
+  tech: "Cables, gadgets, accessories. Everything perfectly connected.",
+  home: "Builds a home where every candle has its place.",
+  fashion: "The wardrobe knows no routine.",
+  nightlife: "The best receipts are printed after 10 pm.",
+  mobility: "Always on the move, rarely in one place for long.",
+  wellness: "Treats themselves and feels great about it.",
+  sweets: "Every receipt ends with something sweet.",
+  pets: "At least one line per receipt belongs to a four-legged friend.",
+  other: "These receipts tell a story, just not which one yet.",
 };
 
 function traitSentence(traits: Traits): string {
   const parts: string[] = [];
-  parts.push(traits.spontaneity >= 55 ? "Eher spontan" : "Eher planend");
-  parts.push(traits.outgoing >= 55 ? "viel unterwegs" : "gern zuhause");
-  parts.push(traits.indulgence >= 55 ? "genießt" : "rechnet nach");
-  parts.push(traits.variety >= 55 ? "liebt Abwechslung" : "mag Routine");
+  parts.push(traits.spontaneity >= 55 ? "Rather spontaneous" : "Rather a planner");
+  parts.push(traits.outgoing >= 55 ? "often out" : "happy at home");
+  parts.push(traits.indulgence >= 55 ? "indulges" : "counts the pennies");
+  parts.push(traits.variety >= 55 ? "loves variety" : "likes routine");
   return parts.join(", ") + ".";
 }
 

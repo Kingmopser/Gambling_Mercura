@@ -20,7 +20,7 @@ export function AppShell({
       {(title || back) && (
         <header className="px-5 pt-4 pb-2 max-w-md w-full mx-auto flex items-center gap-3">
           {back && (
-            <Link href={back} className="btn btn-ghost -ml-3 px-2" aria-label="Zurück">
+            <Link href={back} className="btn btn-ghost -ml-3 px-2" aria-label="Back">
               <IconArrowLeft />
             </Link>
           )}

@@ -9,17 +9,17 @@ const schema = z.object({ toId: z.string().min(1), liked: z.boolean() });
 
 export async function POST(req: Request) {
   const userId = await currentUserId();
-  if (!userId) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Ungültige Anfrage." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const { toId, liked } = parsed.data;
-  if (toId === userId) return NextResponse.json({ error: "Nett, aber nein." }, { status: 400 });
+  if (toId === userId) return NextResponse.json({ error: "Sweet, but no." }, { status: 400 });
 
   const [me, other] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),
     prisma.user.findUnique({ where: { id: toId } }),
   ]);
-  if (!me || !other) return NextResponse.json({ error: "Profil nicht gefunden." }, { status: 404 });
+  if (!me || !other) return NextResponse.json({ error: "Profile not found." }, { status: 404 });
 
   await prisma.swipe.upsert({
     where: { fromId_toId: { fromId: userId, toId } },

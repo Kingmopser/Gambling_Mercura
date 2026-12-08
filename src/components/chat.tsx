@@ -53,14 +53,14 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(json.error ?? "Senden fehlgeschlagen.");
+        setError(json.error ?? "Sending failed.");
         return;
       }
       setMessages((m) => [...m, json]);
       last.current = json.createdAt;
       setText("");
     } catch {
-      setError("Keine Verbindung.");
+      setError("No connection.");
     } finally {
       setSending(false);
     }
@@ -70,7 +70,7 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
     <div className="space-y-4">
       <div className="space-y-2 min-h-32">
         {messages.length === 0 && (
-          <p className="text-sm text-muted text-center py-4">Noch keine Nachrichten. Nimm einen Eisbrecher oder schreib was Eigenes.</p>
+          <p className="text-sm text-muted text-center py-4">No messages yet. Pick an icebreaker or write your own.</p>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
@@ -78,7 +78,7 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
               {!m.mine && <p className="text-[0.65rem] uppercase tracking-wider text-muted font-bold">{otherName}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
               <p className={`num text-[0.65rem] mt-1 ${m.mine ? "text-paper/70" : "text-muted"}`}>
-                {new Date(m.createdAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(m.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
               </p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
 
       {messages.length === 0 && (
         <div className="space-y-2">
-          <p className="label">Eisbrecher</p>
+          <p className="label">Icebreakers</p>
           {icebreakers.map((ib) => (
             <button key={ib} type="button" className="btn w-full text-left justify-start font-medium text-sm" onClick={() => send(ib)} disabled={sending}>
               {ib}
@@ -109,9 +109,9 @@ export function Chat({ matchId, initial, icebreakers, otherName }: { matchId: st
           send(text);
         }}
       >
-        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Nachricht an ${otherName}`} maxLength={1000} aria-label="Nachricht" />
+        <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message ${otherName}`} maxLength={1000} aria-label="Message" />
         <button type="submit" className="btn btn-ink" disabled={sending || !text.trim()}>
-          Senden
+          Send
         </button>
       </form>
     </div>

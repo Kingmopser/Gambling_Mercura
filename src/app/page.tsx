@@ -10,57 +10,55 @@ export default async function LandingPage() {
     <PublicShell>
       <section className="mt-8">
         <p className="stamp mb-4">Beta</p>
-        <h1 className="text-5xl font-black leading-[0.95] tracking-tight">
-          Zeig mir deine Belege, ich sag dir, wer zu dir passt.
-        </h1>
+        <h1 className="text-5xl font-black leading-[0.95] tracking-tight">Show me your receipts and I&apos;ll tell you who&apos;s right for you.</h1>
         <p className="mt-5 text-lg text-ink-soft">
-          Lade Kassenbons hoch. Daraus entsteht deine Bon-Persona, ein spielerisches Profil, das zeigt, wie du lebst, und dich mit Menschen zusammenbringt, die ähnlich ticken.
+          Upload your receipts. They turn into your receipt persona, a playful profile of how you actually live, and match you with people who tick the same way.
         </p>
         <div className="mt-8 flex flex-col gap-3">
           <Link href="/register" className="btn btn-signal">
-            Konto anlegen
+            Create account
           </Link>
           <Link href="/login" className="btn">
-            Ich habe schon ein Konto
+            I already have an account
           </Link>
         </div>
       </section>
 
       <section className="bon mt-14">
-        <div className="bon-title">So funktioniert es</div>
+        <div className="bon-title">How it works</div>
         <hr className="bon-rule" />
         <div className="bon-row">
-          <span>1 BELEGE HOCHLADEN</span>
+          <span>1 UPLOAD OR SCAN RECEIPTS</span>
           <span>PDF/JPG</span>
         </div>
         <div className="bon-row">
-          <span>2 PERSONA ENTSTEHT</span>
-          <span>AB 3</span>
+          <span>2 PERSONA GETS PRINTED</span>
+          <span>FROM 3</span>
         </div>
         <div className="bon-row">
-          <span>3 ENTDECKEN &amp; MATCHEN</span>
+          <span>3 DISCOVER &amp; MATCH</span>
           <span>%</span>
         </div>
         <div className="bon-row">
-          <span>4 MATCH-BON &amp; DATE</span>
+          <span>4 MATCH RECEIPT &amp; DATE</span>
           <span>1x</span>
         </div>
         <hr className="bon-rule" />
         <div className="bon-row font-black">
-          <span>SUMME</span>
-          <span className="font-sans">Dein Typ</span>
+          <span>TOTAL</span>
+          <span className="font-sans">Your type</span>
         </div>
         <hr className="bon-rule" />
         <Barcode value="receipts-landing" />
       </section>
 
       <section className="mt-12 space-y-3 text-ink-soft">
-        <h2 className="text-xl font-black text-ink">Datenschutz, kurz</h2>
-        <p>Andere sehen nur deine Persona, Kategorien und Abzeichen, die du selbst wählst. Nie einzelne Posten, Beträge, Händler oder Adressen.</p>
-        <p>Originaldateien werden nach dem Auslesen gelöscht. Belege aus Apotheke, Arztpraxis, Spenden, Parteien und religiösen Einrichtungen werden verworfen.</p>
+        <h2 className="text-xl font-black text-ink">Privacy, in short</h2>
+        <p>Others only see your persona, your categories and the badges you choose yourself. Never single items, amounts, merchants or addresses.</p>
+        <p>Original files are deleted right after reading. Receipts from pharmacies, medical practices, donations, political parties and religious institutions are discarded.</p>
         <p>
-          <Link href="/datenschutz" className="font-bold underline text-ink">
-            Alle Details
+          <Link href="/privacy" className="font-bold underline text-ink">
+            All details
           </Link>
         </p>
       </section>

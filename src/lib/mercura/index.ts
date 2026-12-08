@@ -7,7 +7,7 @@ export type { ParsedReceipt, ParsedLineItem, ParseResult, ReceiptFile, ReceiptPa
 /**
  * Mock adapter. Deterministic: the same file always yields the same sample
  * receipt, so uploads are reproducible. Adds a short delay so the UI shows
- * the "wird gelesen" state.
+ * the "reading" state.
  */
 export class MockReceiptParser implements ReceiptParser {
   readonly source = "mock" as const;
@@ -116,7 +116,7 @@ export class MercuraReceiptParser implements ReceiptParser {
     form.append("name", `Receipt ${file.fileName}`);
     form.append(
       "context",
-      "Kassenbon / Quittung eines Endkunden. Bitte jede Zeile als Position mit Beschreibung, Menge und Preis erfassen. Kein Artikelabgleich nötig.",
+      "Consumer receipt. Capture every line as a position with description, quantity and price. No catalogue matching needed.",
     );
 
     const ack = await this.request<JobAck>("/tenders", {

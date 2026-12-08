@@ -5,7 +5,7 @@ import { completeOnboardingAction, type FormState } from "@/app/actions/profile"
 import { GENDER_OPTIONS, GuiltyPleasureChips, LOOKING_OPTIONS, RadioChips, WhoPaysChips } from "./profile-fields";
 import { PhotoManager, type PhotoItem } from "./photo-manager";
 
-const STEPS = ["Name", "Alter & Stadt", "Bio", "Fotos", "Wen suchst du", "Extras"];
+const STEPS = ["Name", "Age & city", "Bio", "Photos", "Who you are looking for", "Extras"];
 
 export function OnboardingForm({ initial, photos }: { initial: { name: string; age: number | null; city: string; bio: string }; photos: PhotoItem[] }) {
   const [step, setStep] = useState(0);
@@ -23,61 +23,61 @@ export function OnboardingForm({ initial, photos }: { initial: { name: string; a
 
   return (
     <form action={action} className="space-y-6">
-      <ol className="flex gap-1" aria-label="Fortschritt">
+      <ol className="flex gap-1" aria-label="Progress">
         {STEPS.map((s, i) => (
           <li key={s} className={`h-2 flex-1 border-2 border-ink ${i <= step ? "bg-ink" : "bg-paper-bright"}`} aria-label={s} />
         ))}
       </ol>
       <p className="label">
-        Schritt {step + 1} von {STEPS.length}: {STEPS[step]}
+        Step {step + 1} of {STEPS.length}: {STEPS[step]}
       </p>
 
       {/* All fields stay mounted so one submit carries everything. */}
       <div className={step === 0 ? "space-y-4" : "hidden"}>
-        <h2 className="text-3xl font-black">Wie heißt du?</h2>
-        <input name="name" className="input" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} placeholder="Vorname" maxLength={40} autoFocus />
+        <h2 className="text-3xl font-black">What is your name?</h2>
+        <input name="name" className="input" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} placeholder="First name" maxLength={40} autoFocus />
       </div>
       <div className={step === 1 ? "space-y-4" : "hidden"}>
-        <h2 className="text-3xl font-black">Alter und Stadt</h2>
+        <h2 className="text-3xl font-black">Age and city</h2>
         <div className="field">
-          <label className="label" htmlFor="age">Alter</label>
+          <label className="label" htmlFor="age">Age</label>
           <input id="age" name="age" type="number" min={18} max={120} className="input num" value={values.age ?? ""} onChange={(e) => setValues({ ...values, age: e.target.value ? Number(e.target.value) : null })} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="city">Stadt</label>
-          <input id="city" name="city" className="input" value={values.city} onChange={(e) => setValues({ ...values, city: e.target.value })} placeholder="München" maxLength={60} />
+          <label className="label" htmlFor="city">City</label>
+          <input id="city" name="city" className="input" value={values.city} onChange={(e) => setValues({ ...values, city: e.target.value })} placeholder="Munich" maxLength={60} />
         </div>
       </div>
       <div className={step === 2 ? "space-y-4" : "hidden"}>
-        <h2 className="text-3xl font-black">Ein Satz über dich</h2>
-        <textarea name="bio" className="textarea" maxLength={300} value={values.bio} onChange={(e) => setValues({ ...values, bio: e.target.value })} placeholder="Was dein letzter Beleg über dich verrät, zum Beispiel." />
+        <h2 className="text-3xl font-black">One line about you</h2>
+        <textarea name="bio" className="textarea" maxLength={300} value={values.bio} onChange={(e) => setValues({ ...values, bio: e.target.value })} placeholder="What your last receipt says about you, for example." />
         <p className="text-sm text-muted num">{values.bio.length} / 300</p>
       </div>
       <div className={step === 3 ? "space-y-4" : "hidden"}>
-        <h2 className="text-3xl font-black">Fotos</h2>
+        <h2 className="text-3xl font-black">Photos</h2>
         <PhotoManager initial={photos} />
       </div>
       <div className={step === 4 ? "space-y-5" : "hidden"}>
-        <h2 className="text-3xl font-black">Wen suchst du?</h2>
+        <h2 className="text-3xl font-black">Who are you looking for?</h2>
         <div className="field">
-          <span className="label">Ich bin</span>
+          <span className="label">I am</span>
           <RadioChips name="gender" options={GENDER_OPTIONS} defaultValue="woman" />
         </div>
         <div className="field">
-          <span className="label">Ich suche</span>
+          <span className="label">Looking for</span>
           <RadioChips name="lookingFor" options={LOOKING_OPTIONS} defaultValue="everyone" />
         </div>
       </div>
       <div className={step === 5 ? "space-y-5" : "hidden"}>
         <h2 className="text-3xl font-black">Extras, optional</h2>
         <div className="field">
-          <span className="label">Wer zahlt beim ersten Date?</span>
+          <span className="label">Who pays on the first date?</span>
           <WhoPaysChips />
         </div>
         <div className="field">
-          <span className="label">Guilty Pleasure als Abzeichen</span>
+          <span className="label">Guilty pleasure badge</span>
           <GuiltyPleasureChips />
-          <p className="text-sm text-muted">Erscheint nur, wenn du hier aktiv etwas wählst.</p>
+          <p className="text-sm text-muted">Only shown if you actively pick one here.</p>
         </div>
       </div>
 
@@ -90,18 +90,18 @@ export function OnboardingForm({ initial, photos }: { initial: { name: string; a
       <div className="flex gap-3">
         {step > 0 && (
           <button type="button" className="btn flex-1" onClick={() => setStep(step - 1)}>
-            Zurück
+            Back
           </button>
         )}
         {step < STEPS.length - 1 ? (
           // Keyed so the DOM node is replaced on the last step: a click on
           // "Weiter" must never turn into a submit of the same button.
           <button key="next" type="button" className="btn btn-ink flex-1" disabled={!canNext} onClick={() => setStep(step + 1)}>
-            Weiter
+            Next
           </button>
         ) : (
           <button key="submit" type="submit" className="btn btn-signal flex-1" disabled={pending}>
-            {pending ? "Speichert" : "Fertig"}
+            {pending ? "Saving" : "Done"}
           </button>
         )}
       </div>

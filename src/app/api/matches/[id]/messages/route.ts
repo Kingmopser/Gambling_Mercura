@@ -9,9 +9,9 @@ async function ownMatch(userId: string, id: string) {
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await currentUserId();
-  if (!userId) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const { id } = await params;
-  if (!(await ownMatch(userId, id))) return NextResponse.json({ error: "Match nicht gefunden." }, { status: 404 });
+  if (!(await ownMatch(userId, id))) return NextResponse.json({ error: "Match not found." }, { status: 404 });
   const after = new URL(req.url).searchParams.get("after");
   const messages = await prisma.message.findMany({
     where: { matchId: id, ...(after ? { createdAt: { gt: new Date(after) } } : {}) },
@@ -23,15 +23,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   );
 }
 
-const schema = z.object({ body: z.string().trim().min(1, "Leere Nachricht.").max(1000, "Höchstens 1000 Zeichen.") });
+const schema = z.object({ body: z.string().trim().min(1, "Empty message.").max(1000, "At most 1000 characters.") });
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await currentUserId();
-  if (!userId) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  if (!userId) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const { id } = await params;
-  if (!(await ownMatch(userId, id))) return NextResponse.json({ error: "Match nicht gefunden." }, { status: 404 });
+  if (!(await ownMatch(userId, id))) return NextResponse.json({ error: "Match not found." }, { status: 404 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Ungültig." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid." }, { status: 400 });
   const m = await prisma.message.create({ data: { matchId: id, senderId: userId, body: parsed.data.body } });
   return NextResponse.json({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt.toISOString(), mine: true }, { status: 201 });
 }

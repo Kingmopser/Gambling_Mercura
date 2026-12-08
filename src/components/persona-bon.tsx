@@ -22,13 +22,13 @@ export function PersonaBon({
   date?: Date;
   id?: string;
 }) {
-  const stamp = date.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const stamp = date.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
   return (
-    <article className="bon" aria-label={`Bon-Persona von ${name}`}>
-      <div className="bon-title text-lg">Bon-Persona</div>
+    <article className="bon" aria-label={`Receipt persona of ${name}`}>
+      <div className="bon-title text-lg">Receipt Persona</div>
       <div className="text-center bon-muted">{name.toUpperCase()}</div>
       <div className="text-center bon-muted">
-        {stamp} · {persona.receiptCount} Belege
+        {stamp} · {persona.receiptCount} receipts
       </div>
       <hr className="bon-rule" />
       {TRAIT_KEYS.map((key) => {
@@ -55,17 +55,17 @@ export function PersonaBon({
       )}
       <hr className="bon-rule" />
       <div className="bon-row text-xl font-black">
-        <span>SUMME</span>
+        <span>TOTAL</span>
         <span className="font-sans">{persona.label}</span>
       </div>
       <p className="mt-2 text-sm text-ink-soft font-sans">{persona.tagline}</p>
       <div className="bon-row mt-2 bon-muted">
-        <span>GENAUIGKEIT</span>
+        <span>ACCURACY</span>
         <span>{Math.round(persona.confidence * 100)} %</span>
       </div>
       <hr className="bon-rule" />
       <Barcode value={`${id}:${persona.label}:${persona.receiptCount}`} />
-      <div className="text-center bon-muted mt-1">Spielerei, keine psychologische Einschätzung.</div>
+      <div className="text-center bon-muted mt-1">Just for fun, not a psychological assessment.</div>
     </article>
   );
 }

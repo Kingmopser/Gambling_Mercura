@@ -11,14 +11,14 @@ export function ProfileCardBody({ profile, score }: { profile: PublicProfile; sc
         <div className="photo-frame border-0 border-b-2 !aspect-[4/3]">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={`Foto von ${profile.name}`} draggable={false} />
+            <img src={photo} alt={`Photo of ${profile.name}`} draggable={false} />
           ) : (
             <div className="h-full flex items-center justify-center text-muted font-black text-5xl">{profile.name.slice(0, 1)}</div>
           )}
         </div>
         {score !== undefined && (
           <span className="absolute bottom-3 right-3 bon !py-1 !px-3 text-sm font-black">
-            <span className="num">{score} %</span> ÄHNLICH
+            <span className="num">{score} %</span> SIMILAR
           </span>
         )}
       </div>
@@ -31,7 +31,7 @@ export function ProfileCardBody({ profile, score }: { profile: PublicProfile; sc
         </div>
         <div className="flex flex-wrap gap-2">
           <span className="chip chip-signal">{profile.persona.label}</span>
-          {profile.guiltyPleasure && <span className="chip">Guilty Pleasure: {CATEGORY_LABELS[profile.guiltyPleasure as Category]}</span>}
+          {profile.guiltyPleasure && <span className="chip">Guilty pleasure: {CATEGORY_LABELS[profile.guiltyPleasure as Category]}</span>}
         </div>
         <p className="text-sm text-ink-soft">{profile.persona.tagline}</p>
         {profile.bio && <p className="text-base">{profile.bio}</p>}
@@ -45,7 +45,7 @@ export function ProfileCardBody({ profile, score }: { profile: PublicProfile; sc
         </div>
         {profile.whoPays && (
           <p className="text-sm">
-            <span className="label">Wer zahlt?</span> <span className="font-bold">{whoPaysLabel(profile.whoPays)}</span>
+            <span className="label">Who pays?</span> <span className="font-bold">{whoPaysLabel(profile.whoPays)}</span>
           </p>
         )}
       </div>

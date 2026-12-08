@@ -13,13 +13,13 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
       {next && <input type="hidden" name="next" value={next} />}
       <div className="field">
         <label className="label" htmlFor="email">
-          E-Mail
+          Email
         </label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="input" placeholder="du@beispiel.de" />
+        <input id="email" name="email" type="email" autoComplete="email" required className="input" placeholder="you@example.com" />
       </div>
       <div className="field">
         <label className="label" htmlFor="password">
-          Passwort
+          Password
         </label>
         <input
           id="password"
@@ -29,16 +29,16 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
           required
           minLength={mode === "register" ? 8 : 1}
           className="input"
-          placeholder={mode === "register" ? "mindestens 8 Zeichen" : ""}
+          placeholder={mode === "register" ? "at least 8 characters" : ""}
         />
       </div>
       {mode === "register" && (
         <div className="field">
           <label className="label" htmlFor="age">
-            Alter
+            Age
           </label>
           <input id="age" name="age" type="number" inputMode="numeric" min={18} max={120} required className="input num" placeholder="18+" />
-          <p className="text-sm text-muted">Receipts ist erst ab 18.</p>
+          <p className="text-sm text-muted">Receipts is 18+ only.</p>
         </div>
       )}
       {state?.error && (
@@ -47,21 +47,21 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
         </p>
       )}
       <button type="submit" className="btn btn-signal w-full" disabled={pending}>
-        {pending ? "Einen Moment" : mode === "login" ? "Anmelden" : "Konto anlegen"}
+        {pending ? "One moment" : mode === "login" ? "Sign in" : "Create account"}
       </button>
       <p className="text-center text-sm text-ink-soft">
         {mode === "login" ? (
           <>
-            Noch kein Konto?{" "}
+            No account yet?{" "}
             <Link href="/register" className="font-bold underline">
-              Registrieren
+              Register
             </Link>
           </>
         ) : (
           <>
-            Schon dabei?{" "}
+            Already a member?{" "}
             <Link href="/login" className="font-bold underline">
-              Anmelden
+              Sign in
             </Link>
           </>
         )}
